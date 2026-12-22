@@ -37,6 +37,8 @@ try {
   const page = await c.open(`${c.base}/article`);
   await c.send("Page.bringToFront", {}, page);
   const options = await c.open(`chrome-extension://${id}/options/options.html`);
+  const refused = await c.refusedShortcuts(options);
+  check("Chrome accepts every shortcut on this system", !refused.length, refused);
   const [tab] = await c.evaluate(options, `chrome.tabs.query({ url: "${c.base}/article" }).then((t) => t.map((x) => x.id))`);
   await c.evaluate(options, `chrome.tabs.sendMessage(${tab}, { type: "speak" }).then(() => true)`);
   const seen = [];

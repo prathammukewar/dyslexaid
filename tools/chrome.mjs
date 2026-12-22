@@ -213,6 +213,11 @@ export async function launch({ width = 1280, height = 900 } = {}) {
     throw new Error("the service worker is not running");
   }
 
+  /* Shortcuts Chrome refused. It keeps some keys for itself, a different
+     set on each system, and says nothing when an extension asks for one. */
+  const refusedShortcuts = (s) =>
+    evaluate(s, `chrome.commands.getAll().then((all) => all.filter((x) => !x.name.startsWith("_") && !x.shortcut).map((x) => x.name))`);
+
   async function install() {
     const { id } = await send("Extensions.loadUnpacked", { path: ROOT });
     return id;
@@ -225,5 +230,5 @@ export async function launch({ width = 1280, height = 900 } = {}) {
     fs.rmSync(profile, { recursive: true, force: true });
   }
 
-  return { base, send, attach, open, reload, evaluate, waitFor, screenshot, mouse, key, install, worker, onEvent, errors, close };
+  return { base, send, attach, open, reload, evaluate, waitFor, screenshot, mouse, key, install, worker, refusedShortcuts, onEvent, errors, close };
 }

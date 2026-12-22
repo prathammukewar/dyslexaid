@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DyslexAid: Reading Assistant",
   "description": "Hear any page read aloud, or make it easier to look at: more space, a font you choose, a reading ruler, and soft colors. Free.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",
@@ -55,13 +55,15 @@
     },
     "toggle-ruler": {
       "suggested_key": {
-        "default": "Alt+Shift+R"
+        "default": "Alt+Shift+U",
+        "mac": "Alt+Shift+R"
       },
       "description": "Reading ruler on or off"
     },
     "toggle-bionic": {
       "suggested_key": {
-        "default": "Alt+Shift+W"
+        "default": "Alt+Shift+O",
+        "mac": "Alt+Shift+W"
       },
       "description": "Bold word starts on or off"
     }

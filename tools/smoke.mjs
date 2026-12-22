@@ -60,7 +60,9 @@ async function setup(c) {
   const welcome = await c.attach(target.targetId);
   await c.reload(welcome);
   check("the welcome page has no errors", !c.errors.get(welcome).length, c.errors.get(welcome));
-  check("it shows the real shortcut", await c.waitFor(welcome, `/\\S/.test(document.querySelector("kbd").textContent)`, 4000));
+  const refused = await c.refusedShortcuts(welcome);
+  check("Chrome accepts every shortcut", !refused.length, refused);
+  check("it shows the real shortcut", await c.waitFor(welcome, `/\\+|⇧/.test(document.querySelector("kbd").textContent)`, 4000), await c.evaluate(welcome, 'document.querySelector("kbd").textContent'));
   await c.evaluate(welcome, 'document.querySelector("[data-preset=dyslexia]").click()');
   check("picking a preset lights it up",
     await c.waitFor(welcome, 'document.querySelector("[data-preset=dyslexia]").getAttribute("aria-pressed") === "true"'));
