@@ -1,172 +1,188 @@
-/* Bundled OpenDyslexic font (SIL OFL licensed, see fonts/OFL.txt).
-   Weighted letter-bottoms reduce letter flipping/mirroring. */
+/* ============================================================
+   DyslexAid page styles.
+   Every feature hangs off an attribute the content script sets on
+   <html>, for example <html data-dyslexaid-font="plain">.
+   ============================================================ */
+
+/* OpenDyslexic, SIL OFL licensed, see fonts/OFL.txt */
 @font-face {
   font-family: "OpenDyslexic";
   src: url("chrome-extension://__MSG_@@extension_id__/fonts/OpenDyslexic-Regular.woff2") format("woff2");
   font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "OpenDyslexic";
   src: url("chrome-extension://__MSG_@@extension_id__/fonts/OpenDyslexic-Bold.woff2") format("woff2");
   font-weight: 700;
-  font-style: normal;
   font-display: swap;
 }
 
-/* ============================================================
-   DyslexAid page styles.
-   Every feature is keyed off an attribute on <html>, e.g.
-   <html data-dyslexaid-font="on">. The content script only
-   flips these attributes; CSS does the heavy lifting.
-   ============================================================ */
-
-/* ---------- 1. Friendly font ---------- */
-/* Rounded, distinct letterforms + wider letter/word spacing.
-   We deliberately skip icon fonts, code, and form controls so
-   we don't break site UI. */
-html[data-dyslexaid-font="on"] body,
-html[data-dyslexaid-font="on"] body :not(code):not(pre):not(kbd):not(samp):not([class*="icon"]):not([class*="fa-"]):not(i):not(input):not(textarea):not(select) {
-  font-family: "OpenDyslexic", "Comic Sans MS", "Comic Sans", Verdana, sans-serif !important;
-  letter-spacing: 0.03em !important;
-  word-spacing: 0.12em !important;
+/* ---------- 1. Font ---------- */
+/* Code, maths, and icon fonts are left alone: an icon font drawn in
+   another typeface turns into the word "search" or "menu". */
+html[data-dyslexaid-font="plain"] {
+  --dyslexaid-font: Verdana, "Noto Sans", "Open Sans", "DejaVu Sans", Arial, sans-serif;
+}
+html[data-dyslexaid-font="opendyslexic"] {
+  --dyslexaid-font: "OpenDyslexic", Verdana, "Noto Sans", sans-serif;
+  --dyslexaid-letter-share: 0.2; /* drawn with wide spacing already */
+  --dyslexaid-word-share: 0.4;
+}
+html[data-dyslexaid-font] body,
+html[data-dyslexaid-font] body *:not(
+  :is(code, pre, kbd, samp, tt, svg, math, .katex, .MathJax, mjx-container),
+  :is(code, pre, kbd, samp, tt, svg, math, .katex, .MathJax, mjx-container) *,
+  input, textarea, select, i[class], i:empty,
+  [class*="icon" i], [class*="symbol" i], [class*="glyph" i],
+  [class*="fa-"], .fa, .fas, .far, .fab, [class^="bi-"], [class*=" bi-"], .mdi
+) {
+  font-family: var(--dyslexaid-font) !important;
 }
 
-/* ---------- 2. Comfy spacing ---------- */
-html[data-dyslexaid-spacing="on"] body p,
-html[data-dyslexaid-spacing="on"] body li,
-html[data-dyslexaid-spacing="on"] body blockquote,
-html[data-dyslexaid-spacing="on"] body article,
-html[data-dyslexaid-spacing="on"] body section {
-  line-height: 1.9 !important;
+/* ---------- 2. Spacing ---------- */
+/* Room between letters, words, and lines, and lines short enough to find
+   your way back from. text-align is "start" and not "left" so that
+   right-to-left languages keep their side. */
+html[data-dyslexaid-spacing] body
+  :is(p, li, dd, dt, blockquote, figcaption, td, h1, h2, h3, h4, h5, h6):not(
+    nav *, [role="navigation"] *, [role="menu"] *, [role="menubar"] *,
+    [role="toolbar"] *, [role="tablist"] *
+  ) {
+  line-height: 1.8 !important;
+  letter-spacing: calc(var(--dyslexaid-letter, 0.12em) * var(--dyslexaid-letter-share, 1)) !important;
+  word-spacing: calc(var(--dyslexaid-letter, 0.12em) * 1.33 * var(--dyslexaid-word-share, 1)) !important;
 }
-html[data-dyslexaid-spacing="on"] body p {
-  margin-bottom: 1.2em !important;
-  max-width: 70ch;          /* long lines are hard to track back from */
+html[data-dyslexaid-spacing] body :is(h1, h2, h3, h4, h5, h6):not(nav *, [role="navigation"] *, #dyslexaid-none) {
+  line-height: 1.4 !important;
+  letter-spacing: calc(var(--dyslexaid-letter, 0.12em) * 0.4 * var(--dyslexaid-letter-share, 1)) !important;
 }
-html[data-dyslexaid-spacing="on"] body p,
-html[data-dyslexaid-spacing="on"] body li {
-  text-align: left !important;  /* justified text creates rivers of whitespace */
+html[data-dyslexaid-spacing] body :is(p, li):not(nav *, [role="navigation"] *) {
+  text-align: start !important; /* justified text leaves rivers of space */
+  hyphens: manual !important;
+}
+html[data-dyslexaid-spacing] body p:not(nav *) {
+  margin-bottom: 1.25em !important;
+  max-width: 70ch;
+}
+/* Letters join up in these scripts, and code has to line up. */
+html[data-dyslexaid-spacing] body
+  :is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb), :lang(syr),
+      code, pre, kbd, samp, math, .katex, .MathJax, mjx-container):not(#dyslexaid-none) {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
 }
 
 /* ---------- 3. Bold word starts ---------- */
-/* The JS wraps the first part of each word in <b class="dyslexaid-bionic">.
-   Kept subtle: bold but not black. */
-b.dyslexaid-bionic {
-  font-weight: 700 !important;
-  color: inherit;
-}
-/* When bionic is off, the wrappers stay in the DOM but render
-   as normal text, which makes toggling cheap. */
-html:not([data-dyslexaid-bionic="on"]) b.dyslexaid-bionic {
-  font-weight: inherit !important;
+/* Painted by the browser over the page's own text; see content.js.
+   Highlights cannot change font weight, so a hairline shadow on each
+   side thickens the letters without moving anything. */
+::highlight(dyslexaid-bold) {
+  text-shadow: 0.022em 0 currentColor, -0.022em 0 currentColor;
 }
 
-/* ---------- 4. Reading ruler ---------- */
-/* A fixed, full-width band that the JS moves to follow the cursor.
-   pointer-events:none so it never blocks clicks. */
-#dyslexaid-ruler {
+/* ---------- 4. Text size ---------- */
+html[data-dyslexaid-zoom] body { zoom: var(--dyslexaid-zoom) !important; }
+
+/* ---------- 5. Tint ---------- */
+/* A sheet of color over the whole window, like the plastic overlays it
+   copies. Multiplying keeps black text black and barely touches dark
+   pages, and nothing in the page itself has to change color. */
+html[data-dyslexaid-tint]::after {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483640 !important;
+  display: block !important;
+  pointer-events: none !important;
+  mix-blend-mode: multiply !important;
+  background: var(--dyslexaid-tint) !important;
+}
+html[data-dyslexaid-tint="cream"]  { --dyslexaid-tint: #fbf3df; }
+html[data-dyslexaid-tint="peach"]  { --dyslexaid-tint: #f8dfc4; }
+html[data-dyslexaid-tint="yellow"] { --dyslexaid-tint: #fbf0a9; }
+html[data-dyslexaid-tint="green"]  { --dyslexaid-tint: #dcefd3; }
+html[data-dyslexaid-tint="blue"]   { --dyslexaid-tint: #d8e9f7; }
+html[data-dyslexaid-tint="rose"]   { --dyslexaid-tint: #f8dbe2; }
+
+/* ---------- 6. Reading ruler and line focus ---------- */
+/* Both are strips the script moves; pointer-events keeps the page
+   underneath clickable. */
+#dyslexaid-ruler,
+#dyslexaid-focus {
+  all: initial;
   position: fixed;
+  top: 0;
   left: 0;
-  width: 100vw;
-  height: 2.4em;
-  background: rgba(255, 200, 0, 0.16);
-  border-top: 1px solid rgba(255, 170, 0, 0.45);
-  border-bottom: 1px solid rgba(255, 170, 0, 0.45);
+  right: 0;
+  z-index: 2147483641;
   pointer-events: none;
-  z-index: 2147483646;      /* above nearly everything */
-  transition: top 0.05s linear;
-  display: none;
+  transition: transform 80ms ease-out;
 }
-html[data-dyslexaid-ruler="on"] #dyslexaid-ruler { display: block; }
+/* Multiplied like highlighter ink, so black text under it stays black.
+   Light text on a dark page needs the opposite: a thin glow on top. */
+#dyslexaid-ruler {
+  mix-blend-mode: multiply;
+  background: #ffe88f;
+  box-shadow: 0 2px 0 #c9a227;
+}
+#dyslexaid-ruler[data-light-text] {
+  mix-blend-mode: normal;
+  background: rgba(255, 212, 59, 0.22);
+}
+#dyslexaid-focus {
+  z-index: 2147483639;
+  box-shadow: 0 0 0 200vmax rgba(24, 24, 22, 0.55);
+}
 
-/* ---------- 5. Tint overlay ---------- */
-/* The attribute value carries the chosen color, so the content
-   script sets data-dyslexaid-tint="cream" (or blue/yellow/green)
-   and the right palette applies. Cream also gets a gentle sepia
-   filter that softens harsh pure-white images. */
-html[data-dyslexaid-tint] body :is(main, article, section, div, p):not([class*="dark"]) {
-  background-color: transparent;
-}
-html[data-dyslexaid-tint="cream"] body {
-  background-color: #faf4e3 !important;
-  filter: sepia(0.14) !important;
-}
-html[data-dyslexaid-tint="blue"] body   { background-color: #e6f0fa !important; }
-html[data-dyslexaid-tint="yellow"] body { background-color: #fdf3cf !important; }
-html[data-dyslexaid-tint="green"] body  { background-color: #e8f4e4 !important; }
-
-/* ---------- 6. Calm mode ---------- */
-/* Freezes animations, transitions, and smooth-scrolling.
-   Helps ADHD readers and people with vestibular/motion
-   sensitivity: the page holds still. */
-html[data-dyslexaid-calm="on"] *,
-html[data-dyslexaid-calm="on"] *::before,
-html[data-dyslexaid-calm="on"] *::after {
-  animation: none !important;
-  transition: none !important;
-}
-html[data-dyslexaid-calm="on"] {
+/* ---------- 7. Calm mode ---------- */
+/* Animations jump straight to their last frame. Removing them outright
+   would leave anything that fades in invisible, and menus that wait for
+   a transition to finish would never close. */
+html[data-dyslexaid-calm] *,
+html[data-dyslexaid-calm] *::before,
+html[data-dyslexaid-calm] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
 
-/* ---------- 7. Line focus ---------- */
-/* A clear band that follows the cursor while the giant box-shadow
-   darkens everything around it. pointer-events:none keeps the page
-   clickable. */
-#dyslexaid-focus {
-  position: fixed;
-  left: 0;
-  width: 100vw;
-  height: 110px;
-  pointer-events: none;
-  z-index: 2147483645;
-  box-shadow: 0 0 0 200vmax rgba(24, 18, 8, 0.45);
-  transition: top 0.05s linear;
-  display: none;
-}
-html[data-dyslexaid-focus="on"] #dyslexaid-focus { display: block; }
-
 /* ---------- 8. Hide images ---------- */
-/* Fading keeps the layout intact; hovering brings one back. */
-html[data-dyslexaid-images="on"] body :is(img, picture, video, iframe, figure) {
-  opacity: 0.12 !important;
-  filter: grayscale(1);
-  transition: opacity 0.15s;
+/* Faded, not removed, so nothing jumps. Pointing at a picture or tabbing
+   to it brings it back. Captions, formulas, and button icons stay. */
+html[data-dyslexaid-images] body
+  :is(img, picture, video, iframe):not(
+    button *, [role="button"] *, picture > img, [class*="math" i], [class*="latex" i], [class*="tex" i][alt]
+  ) {
+  opacity: 0.1 !important;
+  transition: opacity 150ms ease-out;
 }
-html[data-dyslexaid-images="on"] body :is(img, picture, video, iframe, figure):hover {
+html[data-dyslexaid-images] body
+  :is(img, picture, video, iframe):is(:hover, :focus-within, :focus, a:focus *) {
   opacity: 1 !important;
-  filter: none;
 }
 
 /* ---------- 9. Underline links ---------- */
-/* Some sites strip underlines and rely on color alone, which is
-   hard on low-vision and color-blind readers. Put them back. */
-html[data-dyslexaid-links="on"] body a {
+html[data-dyslexaid-links] body a:any-link {
   text-decoration: underline !important;
-  text-underline-offset: 2px;
+  text-underline-offset: 0.15em;
 }
 
-/* ---------- 10. Read-aloud indicator ---------- */
-/* Fixed pill in the corner while speech runs. White on #7a3a10 is
-   8.6:1, and the size is generous on purpose. */
-#dyslexaid-speaking {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 2147483647;
-  font: 600 16px/1.2 -apple-system, "Segoe UI", system-ui, sans-serif;
-  padding: 14px 18px;
-  border-radius: 999px;
-  border: 2px solid #fff;
-  background: #7a3a10;
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+/* ---------- 10. Reading aloud ---------- */
+::highlight(dyslexaid-sentence) {
+  background-color: rgba(255, 212, 59, 0.32);
 }
-#dyslexaid-speaking:focus-visible {
-  outline: 3px solid #ffd9b3;
-  outline-offset: 3px;
+::highlight(dyslexaid-word) {
+  color: #1b1c1e;
+  background-color: #ffd43b;
 }
-#dyslexaid-speaking[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #dyslexaid-ruler, #dyslexaid-focus { transition: none; }
+}
+@media print {
+  html[data-dyslexaid-tint]::after, #dyslexaid-ruler, #dyslexaid-focus, #dyslexaid-player { display: none !important; }
+}

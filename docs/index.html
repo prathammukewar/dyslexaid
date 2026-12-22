@@ -4,235 +4,226 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DyslexAid</title>
-  <meta name="description" content="A free Chrome extension that makes any page easier to read: a dyslexia-friendly font, bold word starts, a reading ruler, calm mode, read aloud, and more. No account, no tracking.">
-  <meta property="og:title" content="DyslexAid: make any page easier to read">
-  <meta property="og:description" content="Free Chrome extension for dyslexia, ADHD, and low vision. Nothing leaves your browser.">
-  <meta property="og:image" content="https://prathammukewar.github.io/dyslexaid/img/store-screenshot.png">
+  <meta name="description" content="A free Chrome extension that reads any page aloud and makes it easier to look at: more space, a font you choose, a reading ruler, and soft colors. Try it here first.">
+  <meta property="og:title" content="DyslexAid: hear any page, or make it easier to look at">
+  <meta property="og:description" content="Free Chrome extension for people who find reading on screens hard work. Try it on the page, nothing to install.">
+  <meta property="og:image" content="https://prathammukewar.github.io/dyslexaid/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/icon128.png">
+  <link rel="stylesheet" href="try/ui.css">
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 18px; line-height: 1.55; color: #2b2b2b; background: #fffaf0; }
-    a { color: #9a4416; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-    header { background: linear-gradient(135deg, #b84a18, #963a15); color: #fff; padding: 56px 0 48px; }
-    .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; }
-    header h1 { font-size: 44px; margin: 0 0 8px; line-height: 1.1; }
-    header .tag { font-size: 22px; margin: 0 0 22px; }
-    header p { font-size: 18px; margin: 0 0 24px; max-width: 480px; }
-    .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn { display: inline-block; padding: 13px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 17px; }
-    .btn.primary { background: #fff; color: #9a4416; }
-    .btn.secondary { border: 2px solid rgba(255,255,255,0.8); color: #fff; }
-    .btn:hover { filter: brightness(0.95); }
-    header .source { font-size: 15px; margin: 16px 0 0; }
-    header .source a { color: #fff; }
-    .hero img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
-    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-    .brand img { width: 52px; height: 52px; }
-    section { padding: 48px 0; }
-    section + section { border-top: 1px solid #e3d3b3; }
-    h2 { font-size: 30px; margin: 0 0 18px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { background: #fff; border: 1px solid #e3d3b3; border-radius: 12px; padding: 18px; }
-    .card h3 { margin: 0 0 6px; font-size: 19px; }
-    .card p { margin: 0; font-size: 16px; color: #5c5346; }
-    .who { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .shot { width: 100%; height: auto; border-radius: 12px; border: 1px solid #e3d3b3; }
-    ol { padding-left: 24px; }
+    body { font-size: 18px; line-height: 28px; }
+    .wide { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    nav { display: flex; align-items: center; gap: 8px 24px; min-height: 72px; }
+    nav .brand { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; font-weight: 600; text-decoration: none; }
+    nav a { font-size: 16px; color: var(--ink-soft); text-decoration: none; }
+    nav a.brand { font-size: 18px; color: var(--ink); }
+    nav a:hover { color: var(--ink); }
+
+    h1 { font-size: clamp(36px, 4vw, 52px); font-weight: 600; line-height: 1.12; letter-spacing: -0.015em; }
+    h1 mark { padding: 0 0.12em; margin: 0 -0.12em; white-space: nowrap; color: var(--on-marker); background: var(--marker); border-radius: 4px; }
+    h2 { font-size: 30px; font-weight: 600; line-height: 38px; }
+    .soft { color: var(--ink-soft); }
+
+    /* The article stays beside the switches while you scroll. */
+    .demo { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 0 56px; align-items: start; padding-top: 40px; }
+    .intro .soft { margin-top: 20px; max-width: 460px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .actions .button { min-height: 48px; padding: 0 20px; }
+    .button.solid { color: var(--paper); background: var(--ink); }
+    .button.solid:hover { background: color-mix(in srgb, var(--ink), var(--paper) 18%); }
+    .article { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; }
+    .article .choices { margin-bottom: 12px; }
+    .article .choice { min-height: 40px; padding: 0 16px; font-size: 16px; }
+    .article iframe { position: static; height: min(640px, calc(100vh - 120px)); }
+
+    .features { margin-top: 72px; }
+    .features ul { margin-top: 16px; list-style: none; }
+    .features li { border-top: 1px solid var(--line); }
+    .features label { display: grid; grid-template-columns: 1fr auto; gap: 0 24px; align-items: center; padding: 14px 0; cursor: pointer; }
+    .features b { font-weight: 600; }
+    .features span { grid-column: 1; font-size: 16px; line-height: 24px; color: var(--ink-soft); }
+    .features .switch { grid-column: 2; grid-row: 1; }
+
+    section.band { padding: 96px 0 0; }
+    .evidence { width: 100%; margin-top: 24px; border-collapse: collapse; }
+    .evidence th, .evidence td { padding: 16px 24px 16px 0; text-align: start; vertical-align: top; border-top: 1px solid var(--line); }
+    .evidence th { width: 190px; font-weight: 600; }
+    .evidence td:last-child { width: 230px; padding-inline-end: 0; font-size: 16px; }
+    .narrow { max-width: 680px; }
+    .narrow p { margin-top: 16px; }
+    ol { margin-top: 16px; padding-inline-start: 24px; }
     li { margin-bottom: 8px; }
-    code { background: #fff0d6; padding: 2px 6px; border-radius: 5px; font-size: 0.95em; }
-    footer { padding: 30px 0 48px; color: #5c5346; font-size: 16px; border-top: 1px solid #e3d3b3; }
-    footer a { margin-right: 18px; }
-    .lede { margin: -8px 0 22px; color: #5c5346; max-width: 640px; }
-    .try { display: grid; grid-template-columns: 310px 1fr; gap: 22px; align-items: start; }
-    .try h3 { font-size: 15px; margin: 0 0 8px; color: #5c5346; }
-    .try-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .try button { font: inherit; font-size: 15px; font-weight: 600; padding: 8px 12px; border: 2px solid #8c8170; border-radius: 9px; background: #fff; color: #2b2b2b; cursor: pointer; }
-    .try button:hover { background: #fff0d6; border-color: #9a4416; }
-    .try button[aria-pressed="true"] { background: #b84a18; border-color: #b84a18; color: #fff; }
-    .try button[aria-pressed="true"]::before { content: "\2713\00a0"; }
-    .try .try-speak { background: #b84a18; border-color: #b84a18; color: #fff; }
-    .try .try-speak:hover { background: #963a15; border-color: #963a15; }
-    .try button:focus-visible { outline: 3px solid #9a4416; outline-offset: 3px; }
-    .hint { font-size: 14.5px; color: #5c5346; margin: 12px 0 0; }
-    #try-frame { width: 100%; height: 480px; border: 1px solid #e3d3b3; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
-    .note { background: #fff; border: 1px solid #e3d3b3; border-radius: 12px; padding: 18px 20px; }
-    @media (max-width: 760px) {
-      .hero, .who, .try { grid-template-columns: 1fr; }
-      .grid { grid-template-columns: 1fr 1fr; }
-      header h1 { font-size: 34px; }
+    .features li { margin: 0; }
+    code { padding: 2px 6px; font-size: 16px; background: var(--raised); border-radius: 6px; }
+    footer { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 96px; padding: 24px 0 48px; font-size: 16px; color: var(--ink-soft); border-top: 1px solid var(--line); }
+
+    @media (max-width: 900px) {
+      .wide { padding: 0 20px; }
+      .demo { display: block; padding-top: 16px; }
+      .article { top: 0; z-index: 1; margin: 32px -20px 0; padding: 12px 20px; background: var(--paper); border-bottom: 1px solid var(--line); }
+      .article iframe { height: 44vh; }
+      .article .choices { justify-content: space-between; }
+      .article .choice { padding: 0 10px; font-size: 15px; }
+      .features { margin-top: 40px; }
+      section.band { padding-top: 72px; }
+      .evidence, .evidence tbody, .evidence tr, .evidence th, .evidence td { display: block; width: auto; }
+      .evidence tr { padding: 16px 0; border-top: 1px solid var(--line); }
+      .evidence th, .evidence td, .evidence td:last-child { width: auto; padding: 0; border: 0; }
     }
-    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-    a:focus-visible, .btn:focus-visible { outline: 3px solid #9a4416; outline-offset: 3px; }
+    @media (max-width: 560px) { nav a:not(.brand):not(.keep) { display: none; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap hero">
-      <div>
-        <div class="brand"><img src="img/icon128.png" alt=""><span style="font-weight:700;font-size:20px">DyslexAid</span></div>
-        <h1>Make any page easier to read.</h1>
-        <p class="tag">A free Chrome extension for dyslexia, ADHD, and low vision.</p>
-        <p>One click gives you a dyslexia-friendly font, bold word starts, a reading ruler, a calmer page, or a voice that reads it to you. Nothing leaves your browser.</p>
-        <div class="buttons">
-          <a class="btn primary" href="#try">Try it right here</a>
-          <a class="btn secondary" href="https://github.com/prathammukewar/dyslexaid/releases/latest">Download for Chrome</a>
-        </div>
-        <p class="source">Free and open source. <a href="https://github.com/prathammukewar/dyslexaid">Read the code on GitHub.</a></p>
-      </div>
-      <img src="img/popup.png" alt="The DyslexAid popup: a preview sentence, four quick-start presets, and a list of switches for each feature" width="700" height="559">
-    </div>
-  </header>
+  <div class="wide">
+    <nav>
+      <a class="brand" href="./">
+        <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
+          <rect class="text" x="2" y="3" width="16" height="2" rx="1"/>
+          <rect class="strip" x="0" y="7" width="20" height="6" rx="1"/>
+          <rect class="text" x="2" y="9" width="16" height="2" rx="1"/>
+          <rect class="text" x="2" y="15" width="10" height="2" rx="1"/>
+        </svg>
+        DyslexAid
+      </a>
+      <a href="#evidence">Does it work?</a>
+      <a href="#privacy">Privacy</a>
+      <a class="keep" href="https://github.com/prathammukewar/dyslexaid">GitHub</a>
+    </nav>
 
-  <section id="try">
-    <div class="wrap">
-      <h2>Try it right here</h2>
-      <p class="lede">The article below is running the extension's real code. Flip anything and watch it change. There is nothing to install.</p>
-      <div class="try">
-        <div class="try-controls">
-          <h3 id="try-presets">Start with a preset</h3>
-          <div class="try-row" role="group" aria-labelledby="try-presets">
-            <button data-try="dyslexia" aria-pressed="false">Dyslexia</button>
-            <button data-try="focus" aria-pressed="false">Focus</button>
-            <button data-try="vision" aria-pressed="false">Low vision</button>
-            <button data-try="off" aria-pressed="true">All off</button>
+    <main>
+      <div class="demo">
+        <div class="intro">
+          <h1><mark>Hear any page</mark>, or make it easier to look at</h1>
+          <p class="soft">DyslexAid is a free Chrome extension for people who find reading on screens hard work. The article here runs the real thing, so you can try it before you install anything.</p>
+          <div class="actions">
+            <button class="button voice" id="hear">Read the article aloud</button>
+            <a class="button solid" href="#install">Get it for Chrome</a>
           </div>
-          <h3 id="try-switches">Or one thing at a time</h3>
-          <div class="try-row" role="group" aria-labelledby="try-switches">
-            <button data-feature="font" aria-pressed="false">Friendly font</button>
-            <button data-feature="spacing" aria-pressed="false">Comfy spacing</button>
-            <button data-feature="bionic" aria-pressed="false">Bold word starts</button>
-            <button data-feature="ruler" aria-pressed="false">Reading ruler</button>
-            <button data-feature="focus" aria-pressed="false">Line focus</button>
-            <button data-feature="tint" aria-pressed="false">Tint</button>
-            <button data-feature="calm" aria-pressed="false">Calm mode</button>
-            <button data-feature="images" aria-pressed="false">Hide images</button>
-            <button data-feature="links" aria-pressed="false">Underline links</button>
-          </div>
-          <button id="try-speak" class="try-speak">Read it aloud</button>
-          <p class="hint">Move your mouse over the article to use the ruler and line focus.</p>
         </div>
-        <iframe id="try-frame" src="try/frame.html" title="A sample article with DyslexAid applied"></iframe>
+
+        <div class="article">
+          <div class="choices" role="group" aria-label="Starting points">
+            <button class="choice" data-preset="off">Original</button>
+            <button class="choice" data-preset="dyslexia">Dyslexia</button>
+            <button class="choice" data-preset="focus">Focus</button>
+            <button class="choice" data-preset="vision">Low vision</button>
+          </div>
+          <iframe class="sample-frame" id="sample" src="try/frame.html" title="A sample article with DyslexAid applied"></iframe>
+        </div>
+
+        <div class="features">
+          <h2>Turn things on and see</h2>
+          <ul>
+            <li><label><b>Plain font</b><input class="switch" type="checkbox" data-font="plain"><span>One clear typeface in place of whatever the site chose</span></label></li>
+            <li><label><b>OpenDyslexic</b><input class="switch" type="checkbox" data-font="opendyslexic"><span>A font with heavy letter bottoms. Some people like it, and many don't</span></label></li>
+            <li><label><b>Spacing</b><input class="switch" type="checkbox" data-feature="spacing"><span>More room between letters, words, and lines</span></label></li>
+            <li><label><b>Reading ruler</b><input class="switch" type="checkbox" data-feature="ruler"><span>A strip that sits on the line you point at, or moves a line at a time with the keyboard</span></label></li>
+            <li><label><b>Line focus</b><input class="switch" type="checkbox" data-feature="focus"><span>Dims everything except the lines around your mouse</span></label></li>
+            <li><label><b>Tint</b><input class="switch" type="checkbox" data-feature="tint"><span>A soft color over a bright page. The extension has six</span></label></li>
+            <li><label><b>Calm mode</b><input class="switch" type="checkbox" data-feature="calm"><span>Stops moving things, and videos that start by themselves</span></label></li>
+            <li><label><b>Hide images</b><input class="switch" type="checkbox" data-feature="images"><span>Fades pictures until you point at them. Captions stay</span></label></li>
+            <li><label><b>Bold word starts</b><input class="switch" type="checkbox" data-feature="bionic"><span>Bolds the first part of each word</span></label></li>
+            <li><label><b>Underlined links</b><input class="switch" type="checkbox" data-feature="links"><span>So you don't have to spot links by color</span></label></li>
+          </ul>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <section>
-    <div class="wrap">
-      <h2>What it does</h2>
-      <div class="grid">
-        <div class="card"><h3>Friendly font</h3><p>Swaps the page to OpenDyslexic, whose heavy letter bottoms keep b, d, p, and q from flipping.</p></div>
-        <div class="card"><h3>Bold word starts</h3><p>Bolds the first part of each word so your eye jumps from anchor to anchor. Works on endless feeds too.</p></div>
-        <div class="card"><h3>Comfy spacing</h3><p>Taller lines, shorter paragraphs, left-aligned text, and lines capped at a readable length.</p></div>
-        <div class="card"><h3>Reading ruler</h3><p>A soft bar follows your mouse, or your keyboard, so you never lose your line.</p></div>
-        <div class="card"><h3>Line focus</h3><p>Dims everything except the band you are reading. The ruler's stronger sibling.</p></div>
-        <div class="card"><h3>Calm mode</h3><p>Freezes animations and moving parts. For ADHD, migraines, and motion sickness.</p></div>
-        <div class="card"><h3>Read aloud</h3><p>Reads your selection or the whole article using the voice already in your browser.</p></div>
-        <div class="card"><h3>Tint</h3><p>Cream, blue, yellow, or green over a glaring white page. Dark pages are left alone.</p></div>
-        <div class="card"><h3>And more</h3><p>Hide images, underline links, zoom text to 160%, pause it on one site, and keyboard shortcuts for all of it.</p></div>
-      </div>
-    </div>
-  </section>
+      <section class="band" id="evidence">
+        <h2>Does it work?</h2>
+        <p class="soft narrow" style="margin-top: 16px">It depends on you. Some of this has research behind it, and some of it is taste. Keep what helps and turn off the rest.</p>
+        <table class="evidence">
+          <tbody>
+            <tr>
+              <th scope="row">Reading aloud</th>
+              <td>The best supported part. Across many studies pooled together, hearing text while reading it helped students with reading disabilities understand more.</td>
+              <td><a href="https://doi.org/10.1177/0022219416688170">Wood and others, 2018</a></td>
+            </tr>
+            <tr>
+              <th scope="row">More space</th>
+              <td>Promising. Children with dyslexia read better with extra space between letters. In another study a dyslexia font seemed to help, until Arial was given the same spacing and the gain went away.</td>
+              <td><a href="https://doi.org/10.1073/pnas.1205566109">Zorzi and others, 2012</a><br><a href="https://doi.org/10.1002/dys.1527">Marinus and others, 2016</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Special fonts</th>
+              <td>No reliable gain in speed or accuracy across 15 studies and 688 students. That is why the Dyslexia button uses a plain font, and OpenDyslexic is there if you like it.</td>
+              <td><a href="https://doi.org/10.1007/s11881-026-00389-8">Azzarello and others, 2026</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Bold word starts</th>
+              <td>No difference in reading speed.</td>
+              <td><a href="https://doi.org/10.1016/j.actpsy.2024.104304">Snell, 2024</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Color tints</th>
+              <td>Most studies are weak, and the more careful ones found less benefit. Plenty of people simply find a soft page more comfortable.</td>
+              <td><a href="https://doi.org/10.1111/opo.12316">Griffiths and others, 2016</a></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="soft narrow" style="margin-top: 24px">DyslexAid itself has not been tested in a study. It is a reading tool, not a treatment.</p>
+      </section>
 
-  <section>
-    <div class="wrap">
-      <h2>Before and after</h2>
-      <img class="shot" src="img/before-after.png" alt="The same article twice: plain on the left, and on the right with the friendly font, wider spacing, bolded word starts, a cream tint, and a reading ruler" width="1200" height="700">
-    </div>
-  </section>
+      <section class="band narrow" id="privacy">
+        <h2>What you read stays with you</h2>
+        <p>There is no account and no tracking, and the extension never goes online. Your settings are kept in your own Chrome profile.</p>
+        <p>Reading aloud needs one more promise. Chrome comes with online voices that send the text to a server. DyslexAid leaves those out and only uses voices installed on your computer. The <a href="https://github.com/prathammukewar/dyslexaid/blob/main/PRIVACY.md">privacy policy</a> is one page long.</p>
+      </section>
 
-  <section>
-    <div class="wrap">
-      <h2>Who it's for</h2>
-      <div class="who">
-        <div class="card"><h3>Dyslexia</h3><p>The Dyslexia preset turns on the font, spacing, bold word starts, and a tint in one click. Adjust the amount and color in settings.</p></div>
-        <div class="card"><h3>ADHD</h3><p>The Focus preset stills the page: ruler on, animations off, images faded until you hover.</p></div>
-        <div class="card"><h3>Low vision</h3><p>Bigger text, wider spacing, underlined links, and the ruler. The popup itself was measured against WCAG AA.</p></div>
-        <div class="card"><h3>Anyone tired of glare</h3><p>A cream tint and a calmer page are easier on everyone at 11pm.</p></div>
-      </div>
-    </div>
-  </section>
+      <section class="band narrow" id="install">
+        <h2>Install it</h2>
+        <p>It isn't in the Chrome Web Store yet, so this takes a few more steps than usual.</p>
+        <ol>
+          <li><a href="https://github.com/prathammukewar/dyslexaid/releases/latest">Download the latest zip</a> and unzip it.</li>
+          <li>Open <code>chrome://extensions</code> and turn on Developer mode at the top right.</li>
+          <li>Click Load unpacked and choose the folder you unzipped.</li>
+          <li>A welcome page opens. Pick what looks easier to read.</li>
+        </ol>
+        <p class="soft">You need Chrome 120 or newer on a computer. Chrome on phones doesn't run extensions, though the demo above works there.</p>
+      </section>
+    </main>
 
-  <section>
-    <div class="wrap">
-      <h2>Private by design</h2>
-      <p class="note">DyslexAid has no analytics, makes no network requests, and needs no account. Your settings stay in your own Chrome profile. Read aloud uses the speech engine on your computer, so text is never sent anywhere. <a href="https://github.com/prathammukewar/dyslexaid/blob/main/PRIVACY.md">Full privacy policy</a>.</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>Install</h2>
-      <p>The Chrome Web Store listing is on its way. Until then, install it in about a minute:</p>
-      <ol>
-        <li><a href="https://github.com/prathammukewar/dyslexaid/releases/latest">Download the latest zip</a> and unzip it.</li>
-        <li>Open <code>chrome://extensions</code> and turn on Developer mode (top right).</li>
-        <li>Click Load unpacked and choose the unzipped folder.</li>
-        <li>A welcome page opens. Pick a preset and you are done.</li>
-      </ol>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap">
-      <a href="https://github.com/prathammukewar/dyslexaid">GitHub</a>
+    <footer>
+      <span>Made by Pratham Mukewar. Free and open source.</span>
+      <a href="https://github.com/prathammukewar/dyslexaid">Code</a>
       <a href="https://github.com/prathammukewar/dyslexaid/issues">Report a problem</a>
-      <a href="https://github.com/prathammukewar/dyslexaid/blob/main/PRIVACY.md">Privacy</a>
-      <span>MIT licensed. Built by Pratham Mukewar.</span>
-    </div>
-  </footer>
-  <script>
-    /* The demo frame runs the extension's own content script. This page
-       only keeps the settings and hands them over, the way the popup
-       does through chrome.storage. Add ?preset=dyslexia (or focus, or
-       vision) to the address to open the page with one already on. */
-    const FEATURES = ["font", "spacing", "bionic", "ruler", "focus", "tint", "calm", "images", "links"];
-    const PRESETS = {
-      dyslexia: { on: ["font", "spacing", "bionic", "tint"], textZoom: 100 },
-      focus: { on: ["ruler", "calm", "images"], textZoom: 100 },
-      vision: { on: ["spacing", "links", "ruler"], textZoom: 130 },
-      off: { on: [], textZoom: 100 },
-    };
-    const state = { textZoom: 100 };
-    for (const f of FEATURES) state[f] = false;
-    const frame = document.getElementById("try-frame");
+    </footer>
+  </div>
 
-    function push() {
+  <script src="try/settings.js"></script>
+  <script>
+    /* The frame runs the extension's own content script. This page keeps
+       the settings and hands them over, the way the popup does. Add
+       ?preset=dyslexia (or focus, vision, off) to open with one on. */
+    const { FEATURES, PRESETS, presetSettings, activePreset } = DyslexAid;
+    const frame = document.getElementById("sample");
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+    let state = { ...presetSettings("dyslexia"), ruler: true, fontFamily: "plain" };
+
+    function push(update = {}) {
+      Object.assign(state, update);
       frame.contentWindow.applySettings?.({ ...state });
-      for (const b of document.querySelectorAll("[data-feature]")) {
-        b.setAttribute("aria-pressed", String(state[b.dataset.feature]));
-      }
-      for (const b of document.querySelectorAll("[data-try]")) {
-        const preset = PRESETS[b.dataset.try];
-        const matches =
-          FEATURES.every((f) => state[f] === preset.on.includes(f)) &&
-          state.textZoom === preset.textZoom;
-        b.setAttribute("aria-pressed", String(matches));
-      }
+      const preset = activePreset(state);
+      for (const b of $$("[data-preset]")) b.setAttribute("aria-pressed", String(b.dataset.preset === preset));
+      for (const box of $$("[data-feature]")) box.checked = Boolean(state[box.dataset.feature]);
+      for (const box of $$("[data-font]")) box.checked = state.font && state.fontFamily === box.dataset.font;
     }
-    function usePreset(name) {
-      for (const f of FEATURES) state[f] = PRESETS[name].on.includes(f);
-      state.textZoom = PRESETS[name].textZoom;
-      push();
+    for (const b of $$("[data-preset]")) b.addEventListener("click", () => push(presetSettings(b.dataset.preset)));
+    for (const box of $$("[data-feature]")) {
+      box.addEventListener("change", () => push({ [box.dataset.feature]: box.checked }));
     }
-    for (const b of document.querySelectorAll("[data-try]")) {
-      b.addEventListener("click", () => usePreset(b.dataset.try));
+    for (const box of $$("[data-font]")) {
+      box.addEventListener("change", () => push({ font: box.checked, fontFamily: box.dataset.font }));
     }
-    for (const b of document.querySelectorAll("[data-feature]")) {
-      b.addEventListener("click", () => {
-        state[b.dataset.feature] = !state[b.dataset.feature];
-        push();
-      });
-    }
-    document.getElementById("try-speak").addEventListener("click", () => {
+    document.getElementById("hear").addEventListener("click", () => {
+      frame.scrollIntoView({ block: "nearest" });
       frame.contentWindow.dyslexaid?.readAloud();
     });
 
     const wanted = new URLSearchParams(location.search).get("preset");
-    const start = () => (PRESETS[wanted] ? usePreset(wanted) : push());
-    frame.addEventListener("load", start);
-    if (frame.contentWindow.applySettings) start();
+    if (PRESETS[wanted]) state = { ...state, ...presetSettings(wanted) };
+    frame.addEventListener("load", () => push());
+    push();
   </script>
 </body>
 </html>

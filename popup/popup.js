@@ -1,236 +1,144 @@
 /* ============================================================
-   DyslexAid popup logic.
-   The popup reads settings to draw itself, and every control just
-   writes to storage. Content scripts in all open tabs pick the change
-   up via chrome.storage.onChanged, so storage stays the only source
-   of truth. The one exception is read aloud, which is sent as a
-   message because it is a one-time action.
+   DyslexAid popup.
+   Draws itself from the saved settings, and every control only
+   writes to storage. Pages pick the change up on their own.
    ============================================================ */
 
+const { FEATURES, TINTS, withDefaults, presetSettings, activePreset, countOn } = DyslexAid;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
+const save = (update) => chrome.storage.sync.set(update);
 
-const FEATURES = [
-  "font", "spacing", "bionic", "ruler", "tint",
-  "calm", "focus", "images", "links",
-];
-const ZOOM_MIN = 100;
-const ZOOM_MAX = 160;
-const ZOOM_STEP = 10;
+const ZOOM = { min: 100, max: 160, step: 10 };
+const ALT = /Mac/.test(navigator.platform) ? "Option" : "Alt";
+for (const el of $$("[data-help]")) el.dataset.help = el.dataset.help.replaceAll("{alt}", ALT);
 
-/* One-click bundles. Each lists the features it turns on; everything
-   else is turned off, and text size is set explicitly. */
-const PRESETS = {
-  dyslexia: { on: ["font", "spacing", "bionic", "tint"], textZoom: 100 },
-  focus: { on: ["ruler", "calm", "images"], textZoom: 100 },
-  vision: { on: ["spacing", "links", "ruler"], textZoom: 130 },
-  off: { on: [], textZoom: 100 },
-};
-
-/* The preview sentence, in pieces so one piece can be a link. */
-const PREVIEW_PARTS = [
-  { text: "Reading should feel easy, " },
-  { text: "even with a link", link: true },
-  { text: " in it." },
-];
-
-let host = null; // hostname of the current tab, if it's a normal web page
-let tabId = null; // the tab this popup controls
-
-/* Is the content script alive in that tab? */
-function ping(id) {
-  return chrome.tabs
-    .sendMessage(id, { type: "ping" })
-    .then((reply) => reply === "pong", () => false);
+for (const tint of TINTS) {
+  const b = document.createElement("button");
+  b.className = "swatch";
+  b.dataset.tint = b.dataset.value = tint;
+  b.dataset.choice = "tintColor";
+  b.dataset.featureOn = "tint";
+  b.setAttribute("aria-label", tint);
+  b.title = tint;
+  $(".swatches").append(b);
 }
 
-/* Put the content script into a tab that lacks it. Fails on pages
-   Chrome keeps off limits, which is how the popup finds out. */
-async function inject(id) {
-  try {
-    const target = { tabId: id };
-    await chrome.scripting.insertCSS({ target, files: ["content/content.css"] });
-    await chrome.scripting.executeScript({ target, files: ["content/content.js"] });
-    return true;
-  } catch {
-    return false;
-  }
-}
+let settings = withDefaults({});
+let host = null; // hostname of the current tab, if it is a normal web page
+let tabId = null;
+let pointedAt = null; // the feature under the mouse or keyboard focus
 
-/* ---------- preview ----------
-   Builds the sentence with each word split into a bold start and a
-   plain rest, the same way the content script does. CSS decides
-   whether the bold part actually renders bold. */
-function buildPreview(strength) {
-  const p = $("#preview-text");
-  p.textContent = "";
-  for (const part of PREVIEW_PARTS) {
-    const holder = part.link ? document.createElement("a") : document.createDocumentFragment();
-    if (part.link) holder.href = "#";
-    for (const word of part.text.split(/(\s+)/)) {
-      if (!word.trim() || word.length < 2) {
-        holder.appendChild(document.createTextNode(word));
-        continue;
-      }
-      const cut = Math.max(1, Math.ceil(word.length * strength));
-      const b = document.createElement("b");
-      b.textContent = word.slice(0, cut);
-      holder.append(b, document.createTextNode(word.slice(cut)));
+/* ---------- the sample ----------
+   Shows what is on, plus the feature being pointed at. */
+for (const row of $$(".row-of-text")) {
+  for (const node of [...row.childNodes].flatMap((n) => (n.nodeType === 3 ? n : [...n.childNodes]))) {
+    const frag = document.createDocumentFragment();
+    for (const word of node.data.split(/(\s+)/)) {
+      const cut = word.trim().length > 1 ? Math.ceil(word.length * 0.4) : 0;
+      if (cut) frag.append(Object.assign(document.createElement("b"), { textContent: word.slice(0, cut) }));
+      frag.append(word.slice(cut));
     }
-    p.appendChild(holder);
+    node.replaceWith(frag);
+  }
+}
+function drawSample() {
+  const sample = $("#sample");
+  const show = (f) => settings[f] || pointedAt === f;
+  sample.style.setProperty("--letter", `${settings.letterSpacing}em`);
+  for (const f of ["spacing", "bionic", "links", "ruler", "focus"]) sample.toggleAttribute(`data-${f}`, show(f));
+  sample.toggleAttribute("data-zoom", settings.textZoom > 100);
+  for (const [f, value] of [["font", settings.fontFamily], ["tint", settings.tintColor]]) {
+    if (show(f)) sample.setAttribute(`data-${f}`, value);
+    else sample.removeAttribute(`data-${f}`);
   }
 }
 
-/* ---------- render UI from saved settings ---------- */
+/* ---------- drawing ---------- */
 async function render() {
-  const s = await chrome.storage.sync.get(null);
-
-  for (const cb of $$("input[data-feature]")) {
-    cb.checked = Boolean(s[cb.dataset.feature]);
+  settings = withDefaults(await chrome.storage.sync.get(null));
+  for (const box of $$("input[data-feature]")) box.checked = Boolean(settings[box.dataset.feature]);
+  for (const b of $$("[data-choice]")) {
+    const chosen = settings[b.dataset.featureOn] && settings[b.dataset.choice] === b.dataset.value;
+    b.setAttribute("aria-pressed", String(chosen));
   }
-
-  const zoom = s.textZoom || 100;
-  $("#zoom-value").textContent = zoom + "%";
-
-  // Preview card mirrors the text-related toggles.
-  buildPreview(s.bionicStrength || 0.4);
-  const preview = $("#preview");
-  for (const f of ["font", "spacing", "bionic", "links"]) {
-    preview.toggleAttribute(`data-${f}`, Boolean(s[f]));
-  }
-  if (s.tint) preview.setAttribute("data-tint", s.tintColor || "cream");
-  else preview.removeAttribute("data-tint");
-
-  // Count badge.
-  const onCount = FEATURES.filter((f) => s[f]).length + (zoom !== 100 ? 1 : 0);
-  $("#count").textContent = onCount === 0 ? "Nothing on" : `${onCount} on`;
-
-  // Light up the preset that matches the current state exactly.
-  for (const btn of $$("[data-preset]")) {
-    const preset = PRESETS[btn.dataset.preset];
-    const matches =
-      FEATURES.every((f) => Boolean(s[f]) === preset.on.includes(f)) &&
-      zoom === preset.textZoom;
-    btn.setAttribute("aria-pressed", String(matches));
-  }
-
+  const preset = activePreset(settings);
+  for (const b of $$("[data-preset]")) b.setAttribute("aria-pressed", String(b.dataset.preset === preset));
+  $("#zoom-value").textContent = `${settings.textZoom}%`;
+  const on = countOn(settings);
+  $("#count").textContent = on ? `${on} on` : "";
   if (host) {
     $("#site-row").hidden = false;
     $("#site-host").textContent = host;
-    $("#site-toggle").checked = !(s.pausedSites || []).includes(host);
+    $("#site-toggle").checked = !settings.pausedSites.includes(host);
   }
+  drawSample();
 }
 
-/* ---------- help panel ----------
-   Whatever the user hovers over or tabs to explains itself in one
-   fixed place. The text stays until something else is pointed at,
-   so a drifting mouse doesn't wipe it. */
-function showHelp(e) {
+/* ---------- explaining ----------
+   One fixed spot says what the thing you are pointing at does. It stays
+   until you point at something else. */
+function explain(e) {
   const el = e.target.closest?.("[data-help]");
-  if (el) $("#help").textContent = el.dataset.help;
+  if (!el || document.body.classList.contains("blocked")) return;
+  $("#help").textContent = el.dataset.help;
+  pointedAt = el.querySelector("[data-feature]")?.dataset.feature ?? null;
+  drawSample();
 }
-document.addEventListener("mouseover", showHelp);
-document.addEventListener("focusin", showHelp);
+document.addEventListener("mouseover", explain);
+document.addEventListener("focusin", explain);
 
-/* ---------- wire up controls ---------- */
-for (const cb of $$("input[data-feature]")) {
-  cb.addEventListener("change", () => {
-    chrome.storage.sync.set({ [cb.dataset.feature]: cb.checked });
-  });
+/* ---------- controls ---------- */
+for (const box of $$("input[data-feature]")) {
+  box.addEventListener("change", () => save({ [box.dataset.feature]: box.checked }));
 }
-
-for (const btn of $$("[data-preset]")) {
-  btn.addEventListener("click", () => {
-    const preset = PRESETS[btn.dataset.preset];
-    const update = { textZoom: preset.textZoom };
-    for (const f of FEATURES) update[f] = preset.on.includes(f);
-    chrome.storage.sync.set(update);
-  });
+for (const b of $$("[data-choice]")) {
+  b.addEventListener("click", () => save({ [b.dataset.choice]: b.dataset.value, [b.dataset.featureOn]: true }));
 }
-
-async function nudgeZoom(delta) {
-  const { textZoom = 100 } = await chrome.storage.sync.get("textZoom");
-  const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, textZoom + delta));
-  chrome.storage.sync.set({ textZoom: next });
+for (const b of $$("[data-preset]")) {
+  b.addEventListener("click", () => save(presetSettings(b.dataset.preset)));
 }
-$("#zoom-down").addEventListener("click", () => nudgeZoom(-ZOOM_STEP));
-$("#zoom-up").addEventListener("click", () => nudgeZoom(ZOOM_STEP));
+function nudgeZoom(by) {
+  save({ textZoom: Math.min(ZOOM.max, Math.max(ZOOM.min, settings.textZoom + by)) });
+}
+$("#zoom-down").addEventListener("click", () => nudgeZoom(-ZOOM.step));
+$("#zoom-up").addEventListener("click", () => nudgeZoom(ZOOM.step));
 
-$("#site-toggle").addEventListener("change", async (e) => {
-  const { pausedSites = [] } = await chrome.storage.sync.get("pausedSites");
-  const next = e.target.checked
-    ? pausedSites.filter((h) => h !== host) // enabled: unpause
-    : [...new Set([...pausedSites, host])]; // disabled: pause
-  chrome.storage.sync.set({ pausedSites: next });
+$("#site-toggle").addEventListener("change", (e) => {
+  const others = settings.pausedSites.filter((h) => h !== host);
+  save({ pausedSites: e.target.checked ? others : [...others, host] });
 });
+$("#options").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
-/* Reset wipes every setting, including the options page and the
-   paused-site list, so it asks for a second click. The armed state
-   times out after a few seconds. */
-let resetTimer = null;
-$("#reset").addEventListener("click", () => {
-  if (resetTimer) {
-    clearTimeout(resetTimer);
-    resetTimer = null;
-    $("#reset").textContent = "Reset all";
-    chrome.storage.sync.clear();
-    return;
-  }
-  $("#reset").textContent = "Click again to confirm";
-  resetTimer = setTimeout(() => {
-    resetTimer = null;
-    $("#reset").textContent = "Reset all";
-  }, 4000);
-});
-
-$("#options").addEventListener("click", () => {
-  chrome.runtime.openOptionsPage();
-});
-
-$("#shortcuts").addEventListener("click", () => {
-  chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
-});
-
-/* Read aloud happens once and is over, so there is nothing to store;
-   it goes to the page as a message. Closing the popup lets the user
-   watch the page. */
-$("#speak").addEventListener("click", () => {
-  if (tabId !== null) {
-    chrome.tabs.sendMessage(tabId, { type: "speak" }).catch(() => {});
-  }
+/* Closing the popup lets you watch the page being read. */
+$("#speak").addEventListener("click", async () => {
+  if (tabId !== null) await tell(tabId, { type: "speak" });
   window.close();
 });
 
-/* The preview link is only there to show underlining. */
-$("#preview").addEventListener("click", (e) => {
-  if (e.target.closest("a")) e.preventDefault();
-});
-
-/* ---------- init ---------- */
+/* ---------- start ---------- */
 (async () => {
-  // The smoke test opens the popup as an ordinary tab and names the tab
-  // to control with ?tab=<id>. Normally it is the tab you are looking at.
+  render();
+  chrome.storage.onChanged.addListener(render);
+
+  // The smoke test opens this page as a tab and names the tab to control
+  // with ?tab=<id>. Normally it is the tab you are looking at.
   const forced = new URLSearchParams(location.search).get("tab");
   const tab = forced
     ? await chrome.tabs.get(Number(forced))
     : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
   tabId = tab?.id ?? null;
-
-  let reachable = false;
-  try {
-    const url = new URL(tab.url);
-    if (/^(https?|file):$/.test(url.protocol)) {
-      reachable = (await ping(tabId)) || ((await inject(tabId)) && (await ping(tabId)));
-    }
-    if (reachable && url.protocol !== "file:") host = url.hostname;
-  } catch {
-    /* chrome:// pages and the like have no readable address */
+  const url = URL.canParse(tab?.url ?? "") ? new URL(tab.url) : null;
+  const reached = /^(https?|file):$/.test(url?.protocol) && (await reach(tabId));
+  if (reached) {
+    if (url.protocol !== "file:") host = url.hostname;
+    const state = await ping(tabId);
+    if (state?.reading) $("#speak").textContent = "Stop reading";
+  } else {
+    document.body.classList.add("blocked");
+    $("#speak").disabled = true;
+    $("#help").textContent =
+      "DyslexAid can't work on this page. Chrome keeps its own pages, new tabs, and the Web Store closed to extensions. Open any website to use it.";
   }
-  $("#blocked").hidden = reachable;
-  $("#preview").hidden = !reachable;
-
   render();
-  // Keep the popup live if settings change while it's open
-  // (a keyboard shortcut, a preset, or reset).
-  chrome.storage.onChanged.addListener(render);
 })();

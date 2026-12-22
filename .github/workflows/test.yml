@@ -1,0 +1,22 @@
+name: test
+on: [push, pull_request]
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [setup, pages, reading, site]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the extension in real Chrome
+        run: google-chrome --version && node tools/smoke.mjs ${{ matrix.part }}
+        env:
+          SMOKE_SHOTS: shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.part }}
+          path: shots
+          if-no-files-found: ignore

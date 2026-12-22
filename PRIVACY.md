@@ -1,45 +1,37 @@
 # DyslexAid privacy policy
 
-Last updated: November 25, 2026
+Last updated: December 21, 2026
 
-DyslexAid does not collect, store, transmit, or sell any personal data. There
-is nothing to opt out of because nothing is gathered.
+DyslexAid does not collect, send, or sell anything about you. It has no server,
+no account, no tracking, and it makes no network requests.
 
-## What the extension does with your data
+## What it keeps
 
-The only data DyslexAid keeps is your own settings: which features are on,
-your text size, your tint color, your bionic boldness, your ruler height,
-your read-aloud speed, and the list of sites where you paused it. These are
-saved with Chrome's built-in `chrome.storage.sync`, which means they live in
-your Chrome profile and, if you are signed into Chrome, sync between your
-own devices through your Google account. DyslexAid never sees them leave
-your browser and has no server of its own.
+Only your own settings: which features are on, the finer choices such as font,
+spacing, voice, and speed, and the websites you turned it off on. Chrome stores
+them in your profile. If you are signed in to Chrome with sync on, Chrome copies
+them to your other computers through your Google account. DyslexAid has no access
+to that copy.
 
-## What it does not do
+## What happens when it reads aloud
 
-- No analytics, telemetry, or crash reporting
-- No network requests of any kind
-- No reading of page content for any purpose other than restyling it on
-  screen or reading it aloud through your browser's own speech engine
-- No accounts, sign-ins, or third-party services
+The text goes to a voice installed on your computer. Chrome also offers online
+voices, which send the text to a server. DyslexAid leaves those out. If your
+computer has no voice for the page's language, it tells you and stays quiet.
 
-Read aloud uses the speech synthesis built into Chrome. Text is spoken by
-your computer and is not sent anywhere.
+To pick the right voice, it asks Chrome which language the text is in. Chrome
+works that out on your computer too.
 
-## Permissions, and why
+## What it asks Chrome for, and why
 
-- `storage`: saves your settings
-- Access to the sites you visit: the extension's only job is restyling
-  whatever page you are reading, so it has to run on the pages you open
-- `scripting`: puts the styling script into tabs that were already open
-  when you installed it, so they work without a reload
+- Access to the websites you visit: it changes how the page you are reading
+  looks, so it has to run there. It reads page text only to mark it or speak it.
+- `storage`: to keep your settings.
+- `scripting`: to work in tabs that were already open when you installed it.
+- `tts`: to read aloud.
+- `contextMenus`: to add Read aloud to the right-click menu.
 
-## Changes
+## Changes and questions
 
-If this policy ever changes, the change will appear in this file's history
-on GitHub with the date above updated.
-
-## Contact
-
-Questions can be filed at
+Changes to this policy show up in this file's history. Questions are welcome at
 https://github.com/prathammukewar/dyslexaid/issues.

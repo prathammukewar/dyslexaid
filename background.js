@@ -1,21 +1,21 @@
 /* ============================================================
    DyslexAid service worker.
-   Turns keyboard shortcuts into settings flips, which every tab
-   picks up from storage. Read aloud is the exception: it happens
-   once, so it is sent to the active tab as a message.
+   Keyboard shortcuts, the right-click menu, first-install setup,
+   and the voice. Feature shortcuts only flip a setting; every tab
+   picks the change up from storage.
    ============================================================ */
 
+importScripts("lib/settings.js", "lib/page.js");
+
+/* ---------- keyboard shortcuts ---------- */
 const COMMAND_TO_FEATURE = {
   "toggle-ruler": "ruler",
   "toggle-bionic": "bionic",
 };
 
-chrome.commands.onCommand.addListener(async (command) => {
+chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command === "read-aloud") {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id) {
-      chrome.tabs.sendMessage(tab.id, { type: "speak" }).catch(() => {});
-    }
+    if (tab?.id) tell(tab.id, { type: "speak" });
     return;
   }
   const feature = COMMAND_TO_FEATURE[command];
@@ -24,23 +24,81 @@ chrome.commands.onCommand.addListener(async (command) => {
   await chrome.storage.sync.set({ [feature]: !saved[feature] });
 });
 
-/* Chrome only runs a content script in pages loaded after the
-   extension arrives. Without this, every tab that was already open
-   would ignore the popup until it was reloaded, which looks broken. */
-async function injectIntoOpenTabs() {
-  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
-  await Promise.allSettled(
-    tabs.map(async (tab) => {
-      const target = { tabId: tab.id };
-      await chrome.scripting.insertCSS({ target, files: ["content/content.css"] });
-      await chrome.scripting.executeScript({ target, files: ["content/content.js"] });
-    })
-  );
+/* ---------- right-click menu ---------- */
+function addMenus() {
+  chrome.contextMenus.removeAll(() => {
+    const documentUrlPatterns = ["http://*/*", "https://*/*", "file:///*"];
+    chrome.contextMenus.create({ id: "speak-selection", title: "Read the selection aloud", contexts: ["selection"], documentUrlPatterns });
+    // A right-click on a Mac selects the word under it, so offer this then too.
+    chrome.contextMenus.create({ id: "speak-here", title: "Read aloud from here", contexts: ["page", "link", "selection"], documentUrlPatterns });
+  });
+}
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (!tab?.id) return;
+  tell(tab.id, { type: "speak", from: info.menuItemId === "speak-here" ? "pointer" : "selection" });
+});
+
+/* ---------- the voice ----------
+   The page decides what to read and this speaks it, one sentence at a
+   time. Speaking from here has two advantages over doing it in the page:
+   Chrome refuses to let a page talk before it has been clicked, and
+   leaving the page closes the port, which stops the voice.
+
+   Only voices installed on this computer are ever offered. Chrome also
+   lists online voices, which send the text to a server. */
+async function localVoices() {
+  const voices = await chrome.tts.getVoices();
+  return voices
+    .filter((v) => !v.remote && v.voiceName)
+    .map((v) => ({ name: v.voiceName, lang: v.lang || "", engine: v.extensionId || "" }));
 }
 
-/* First install: open the welcome page so the person can pick a
-   preset and see it work before they ever open the popup. */
+let speakingPort = null;
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== "read-aloud") return;
+  let open = true;
+  const post = (message) => open && port.postMessage(message);
+
+  port.onMessage.addListener(async (msg) => {
+    if (msg.type === "voices") post({ type: "voices", voices: await localVoices() });
+    if (msg.type === "stop" && speakingPort === port) chrome.tts.stop();
+    if (msg.type !== "speak") return;
+
+    speakingPort = port;
+    chrome.tts
+      .speak(msg.text, {
+        voiceName: msg.voice.name,
+        ...(msg.voice.engine && { extensionId: msg.voice.engine }),
+        lang: msg.voice.lang,
+        rate: msg.rate,
+        enqueue: msg.enqueue,
+        onEvent: (e) =>
+          post({ type: "event", id: msg.id, event: e.type, charIndex: e.charIndex, length: e.length }),
+      })
+      .catch(() => post({ type: "event", id: msg.id, event: "error" }));
+  });
+
+  port.onDisconnect.addListener(() => {
+    open = false;
+    if (speakingPort === port) {
+      speakingPort = null;
+      chrome.tts.stop();
+    }
+  });
+});
+
+/* ---------- first install ----------
+   Tabs that are already open have no content script yet, so without this
+   the first page someone tries would ignore the popup until a reload.
+   The welcome page lets them pick a preset and see it work. */
+async function injectIntoOpenTabs() {
+  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
+  await Promise.allSettled(tabs.map((tab) => inject(tab.id)));
+}
+
 chrome.runtime.onInstalled.addListener(({ reason }) => {
+  addMenus();
   if (reason === "install") {
     chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
   }

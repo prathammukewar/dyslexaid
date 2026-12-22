@@ -2,71 +2,128 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DyslexAid settings</title>
+  <link rel="stylesheet" href="../lib/ui.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <header>
-    <h1>DyslexAid settings</h1>
-    <p class="tagline">Fine-tune how each feature behaves. Changes save as soon as you make them.</p>
+  <header class="page-head">
+    <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
+      <rect class="text" x="2" y="3" width="16" height="2" rx="1"/>
+      <rect class="strip" x="0" y="7" width="20" height="6" rx="1"/>
+      <rect class="text" x="2" y="9" width="16" height="2" rx="1"/>
+      <rect class="text" x="2" y="15" width="10" height="2" rx="1"/>
+    </svg>
+    DyslexAid
   </header>
 
-  <main>
-    <section>
-      <h2 id="strength-title">Bold word starts</h2>
-      <p class="help">How much of each word gets bolded.</p>
-      <div class="choices" role="radiogroup" aria-labelledby="strength-title">
-        <label><input type="radio" name="strength" value="0.3"><span>Light (30%)</span></label>
-        <label><input type="radio" name="strength" value="0.4"><span>Medium (40%)</span></label>
-        <label><input type="radio" name="strength" value="0.5"><span>Strong (50%)</span></label>
-      </div>
-    </section>
+  <div class="columns">
+    <main>
+      <h1>Settings</h1>
+      <p class="lead">Changes save as you make them. The article shows how they look.</p>
 
-    <section>
-      <h2 id="tint-title">Tint color</h2>
-      <p class="help">The overlay color used by the tint toggle. Different colors suit different readers, so try a few.</p>
-      <div class="choices" role="radiogroup" aria-labelledby="tint-title">
-        <label><input type="radio" name="tint" value="cream"><span class="swatch" style="background:#faf4e3" aria-hidden="true"></span><span>Cream</span></label>
-        <label><input type="radio" name="tint" value="blue"><span class="swatch" style="background:#e6f0fa" aria-hidden="true"></span><span>Blue</span></label>
-        <label><input type="radio" name="tint" value="yellow"><span class="swatch" style="background:#fdf3cf" aria-hidden="true"></span><span>Yellow</span></label>
-        <label><input type="radio" name="tint" value="green"><span class="swatch" style="background:#e8f4e4" aria-hidden="true"></span><span>Green</span></label>
-      </div>
-    </section>
+      <section>
+        <h2>Reading aloud</h2>
+        <div class="setting">
+          <label for="voice">Voice</label>
+          <select id="voice"></select>
+        </div>
+        <div class="setting">
+          <label for="rate">Speed</label>
+          <input type="range" id="rate" min="0.5" max="3" step="0.1">
+          <output for="rate" id="rate-value"></output>
+        </div>
+        <button class="button voice" id="hear">Read the article aloud</button>
+        <p class="note" id="voice-note">These are the voices on this computer. Chrome has online voices too, but they send the text to a server, so DyslexAid leaves them out.</p>
+      </section>
 
-    <section>
-      <h2><label for="ruler-height">Ruler height</label></h2>
-      <p class="help">How tall the reading ruler band is.</p>
-      <div class="slider-row">
-        <input type="range" id="ruler-height" min="24" max="72" step="2">
-        <output for="ruler-height" id="ruler-height-value"></output>
-      </div>
-    </section>
+      <section>
+        <h2>Text</h2>
+        <div class="setting">
+          <label for="font">Font</label>
+          <div class="choices" role="group" aria-label="Which font">
+            <button class="choice" data-key="fontFamily" data-value="plain">Plain</button>
+            <button class="choice open-dyslexic" data-key="fontFamily" data-value="opendyslexic">OpenDyslexic</button>
+          </div>
+          <input class="switch" type="checkbox" id="font" data-feature="font">
+        </div>
+        <div class="setting">
+          <label for="spacing">Spacing</label>
+          <input type="range" id="letters" min="0.04" max="0.24" step="0.02" aria-label="How much space">
+          <input class="switch" type="checkbox" id="spacing" data-feature="spacing">
+        </div>
+        <div class="setting">
+          <label for="bionic">Bold word starts</label>
+          <div class="choices" role="group" aria-label="How much of each word">
+            <button class="choice" data-key="bionicStrength" data-value="0.3">Less</button>
+            <button class="choice" data-key="bionicStrength" data-value="0.4">Medium</button>
+            <button class="choice" data-key="bionicStrength" data-value="0.55">More</button>
+          </div>
+          <input class="switch" type="checkbox" id="bionic" data-feature="bionic">
+        </div>
+      </section>
 
-    <section>
-      <h2><label for="tts-rate">Read-aloud speed</label></h2>
-      <div class="slider-row">
-        <input type="range" id="tts-rate" min="0.7" max="1.3" step="0.1">
-        <output for="tts-rate" id="tts-rate-value"></output>
-      </div>
-    </section>
+      <section>
+        <h2>Keeping your place</h2>
+        <div class="setting">
+          <label for="ruler">Reading ruler</label>
+          <div class="choices" role="group" aria-label="Lines under the ruler">
+            <button class="choice" data-key="rulerLines" data-value="1">1 line</button>
+            <button class="choice" data-key="rulerLines" data-value="2">2</button>
+            <button class="choice" data-key="rulerLines" data-value="3">3</button>
+          </div>
+          <input class="switch" type="checkbox" id="ruler" data-feature="ruler">
+        </div>
+        <div class="setting">
+          <label for="focus">Line focus</label>
+          <div class="choices" role="group" aria-label="Lines left bright">
+            <button class="choice" data-key="focusLines" data-value="1">1 line</button>
+            <button class="choice" data-key="focusLines" data-value="3">3</button>
+            <button class="choice" data-key="focusLines" data-value="5">5</button>
+          </div>
+          <input class="switch" type="checkbox" id="focus" data-feature="focus">
+        </div>
+        <p class="note">Move them with the mouse, or a line at a time with <kbd data-alt="Up"></kbd> and <kbd data-alt="Down"></kbd>.</p>
+      </section>
 
-    <section>
-      <h2>Paused sites</h2>
-      <p class="help">DyslexAid stays off on these sites. Remove one to turn it back on there.</p>
-      <ul id="paused-list"></ul>
-      <p class="empty" id="paused-empty" hidden>No paused sites.</p>
-    </section>
+      <section>
+        <h2>Color</h2>
+        <div class="setting">
+          <label for="tint">Tint</label>
+          <div class="swatches" role="group" aria-label="Which color"></div>
+          <input class="switch" type="checkbox" id="tint" data-feature="tint">
+        </div>
+      </section>
 
-    <section>
-      <h2>Help and feedback</h2>
-      <p class="help">DyslexAid is free and open source. If a site breaks or you have an idea, say so and it will get looked at.</p>
-      <ul class="links">
-        <li><a href="https://github.com/prathammukewar/dyslexaid/issues" target="_blank" rel="noopener">Report a problem or suggest a feature</a></li>
-        <li><a href="https://github.com/prathammukewar/dyslexaid" target="_blank" rel="noopener">Source code on GitHub</a></li>
-        <li><a href="https://github.com/prathammukewar/dyslexaid/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></li>
-        <li><button id="open-welcome" class="linklike">Open the welcome page again</button></li>
-      </ul>
-    </section>
-  </main>
+      <section>
+        <h2>Shortcuts</h2>
+        <div class="setting"><span>Read aloud, or stop</span><kbd data-command="read-aloud"></kbd></div>
+        <div class="setting"><span>Reading ruler</span><kbd data-command="toggle-ruler"></kbd></div>
+        <div class="setting"><span>Bold word starts</span><kbd data-command="toggle-bionic"></kbd></div>
+        <button class="button" id="shortcuts">Change shortcuts</button>
+      </section>
+
+      <section>
+        <h2>Websites it is off on</h2>
+        <ul id="paused-list"></ul>
+        <p class="note" id="paused-empty">None. To turn DyslexAid off on a website, open the popup there.</p>
+      </section>
+
+      <section>
+        <h2>Help</h2>
+        <ul class="links">
+          <li><a href="https://github.com/prathammukewar/dyslexaid/issues" target="_blank" rel="noopener">Report a problem or suggest something</a></li>
+          <li><a href="https://github.com/prathammukewar/dyslexaid/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></li>
+          <li><a href="../welcome/welcome.html">Welcome page</a></li>
+        </ul>
+        <button class="button" id="reset">Reset everything</button>
+      </section>
+    </main>
+    <iframe class="sample-frame" id="sample" src="../lib/sample.html" title="A sample article that shows your settings"></iframe>
+  </div>
+  <script src="../lib/settings.js"></script>
+  <script src="../lib/shortcuts.js"></script>
+  <script src="options.js"></script>
 </body>
 </html>

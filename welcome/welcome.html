@@ -2,77 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Welcome to DyslexAid</title>
-  <link rel="stylesheet" href="../content/content.css">
+  <link rel="stylesheet" href="../lib/ui.css">
   <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
-  <header class="hero">
-    <img src="../icons/icon128.png" alt="" width="64" height="64">
-    <div>
-      <h1>DyslexAid is installed</h1>
-      <p>Pick a starting point below. This page changes as you do, so you can see the effect right here.</p>
-    </div>
+  <header class="page-head">
+    <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
+      <rect class="text" x="2" y="3" width="16" height="2" rx="1"/>
+      <rect class="strip" x="0" y="7" width="20" height="6" rx="1"/>
+      <rect class="text" x="2" y="9" width="16" height="2" rx="1"/>
+      <rect class="text" x="2" y="15" width="10" height="2" rx="1"/>
+    </svg>
+    DyslexAid
   </header>
 
-  <main>
-    <section class="presets" aria-labelledby="start-title">
-      <h2 id="start-title">Start with a preset</h2>
-      <div class="preset-grid">
-        <button data-preset="dyslexia">
-          <span class="preset-name">Dyslexia</span>
-          <span class="preset-desc">Friendly font, comfy spacing, bold word starts, and a soft tint.</span>
-        </button>
-        <button data-preset="focus">
-          <span class="preset-name">Focus</span>
-          <span class="preset-desc">Reading ruler, calm mode, and faded images, so the page holds still.</span>
-        </button>
-        <button data-preset="vision">
-          <span class="preset-name">Low vision</span>
-          <span class="preset-desc">Bigger text, comfy spacing, underlined links, and the ruler.</span>
-        </button>
-        <button data-preset="off">
-          <span class="preset-name">Nothing yet</span>
-          <span class="preset-desc">Leave everything off and pick features one at a time from the popup.</span>
-        </button>
+  <div class="columns">
+    <main>
+      <h1>Pick what looks easier to read</h1>
+      <p class="lead">The article on this page changes as you click. Every website you open will look the same way.</p>
+
+      <div class="presets" role="group" aria-label="Starting points">
+        <button data-preset="dyslexia"><b>Dyslexia</b><span>More space, a plain font, and a cream page</span></button>
+        <button data-preset="focus"><b>Focus</b><span>A ruler for your line, no movement, and faded pictures</span></button>
+        <button data-preset="vision"><b>Low vision</b><span>Bigger text with more space, a ruler, and underlined links</span></button>
+        <button data-preset="off"><b>Leave it as it is</b><span>Turn things on yourself later</span></button>
       </div>
-      <p class="status" id="status" role="status"></p>
-    </section>
 
-    <section class="sample">
-      <h2>A sample to read</h2>
-      <p>For readers with dyslexia, a wall of tightly packed text in a thin
-      typeface can feel like an obstacle course. Letters mirror and swap, lines
-      blur together, and by the time the eye reaches the end of a long line,
-      finding the start of the next one is a small act of navigation.</p>
-      <p>Small changes make outsized differences. Wider letter spacing keeps
-      characters from crowding. Taller line height gives each line room to
-      breathe. Bolding the first part of every word gives the eye an anchor, so
-      reading becomes a glide from anchor to anchor. A warm background softens
-      the glare that makes white screens tiring, and
-      <a href="https://opendyslexic.org">underlined links</a> are easier to
-      spot than colored ones.</p>
-      <button class="speak" id="speak"><span aria-hidden="true">🔊</span> Read this aloud</button>
-    </section>
+      <div class="next" id="font-choice" hidden>
+        <p id="font-title">Which font is easier for you?</p>
+        <div class="choices" role="group" aria-labelledby="font-title">
+          <button class="choice plain" data-font="plain">Plain</button>
+          <button class="choice open-dyslexic" data-font="opendyslexic">OpenDyslexic</button>
+          <button class="choice" data-font="off">The page's own</button>
+        </div>
+      </div>
 
-    <section class="steps">
-      <h2>Three things to know</h2>
+      <div class="next">
+        <p>Or have it read to you. Each word lights up as you hear it.</p>
+        <button class="button voice" id="speak">Read the article aloud</button>
+      </div>
+
+      <h2>Finding it later</h2>
       <ol>
-        <li><strong>Pin the icon.</strong> Click the puzzle piece at the top right of Chrome and pin DyslexAid, so the popup is one click away on any page.</li>
-        <li><strong>Everything lives in the popup.</strong> Presets, switches, text size, and read aloud. Hover over anything there and it explains itself.</li>
-        <li><strong>Shortcuts work anywhere.</strong> Alt+Shift+R for the ruler, Alt+Shift+B for bold word starts, Alt+Shift+S to read aloud. With the ruler on, Alt+Up and Alt+Down move it without a mouse.</li>
+        <li>Click the puzzle piece at the top right of Chrome, then the pin next to DyslexAid. Its button stays in the toolbar.</li>
+        <li>On any page, press <kbd data-command="read-aloud"></kbd> to start or stop reading aloud, or right-click a paragraph and choose Read aloud from here.</li>
+        <li>Everyone reads differently. Keep what helps you and turn off what doesn't.</li>
       </ol>
-    </section>
-
-    <footer>
-      <button id="open-options">Settings</button>
-      <button id="open-shortcuts">Change shortcuts</button>
-      <a href="https://github.com/prathammukewar/dyslexaid" target="_blank" rel="noopener">Source and feedback</a>
-      <span class="privacy">DyslexAid collects nothing and never connects to the internet.</span>
-    </footer>
-  </main>
-
-  <script src="../content/content.js"></script>
+      <p class="links"><button class="quiet" id="open-options">Settings</button></p>
+    </main>
+    <iframe class="sample-frame" id="sample" src="../lib/sample.html" title="A sample article that shows your choices"></iframe>
+  </div>
+  <script src="../lib/settings.js"></script>
+  <script src="../lib/shortcuts.js"></script>
   <script src="welcome.js"></script>
 </body>
 </html>

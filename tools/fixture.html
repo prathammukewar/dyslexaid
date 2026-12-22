@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Patterns that break reading extensions</title>
+  <style>
+    /* Small copies of things real sites do. smoke.mjs checks each one. */
+    body { font-family: Georgia, serif; margin: 0; background: #fff; color: #222; font-size: 16px; line-height: 1.4; }
+    main { max-width: 640px; margin: 80px auto 0; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #14324a; color: #fff; }
+    .menu { position: absolute; top: 60px; right: 20px; width: 160px; padding: 12px; background: #fff; border: 1px solid #999; }
+    .fade { opacity: 0; animation: fade 0.4s forwards; }
+    @keyframes fade { to { opacity: 1; } }
+    .katex { font-family: KaTeX_Main, "Times New Roman", serif; }
+    .material-symbols-outlined { font-family: "Material Symbols Outlined"; }
+    .hljs-keyword { color: #a00; }
+    .filler { height: 2400px; }
+  </style>
+</head>
+<body>
+  <div class="topbar" id="topbar">Site header</div>
+  <nav><ul><li><a href="#one">Menu item one</a></li><li><a href="#two">Menu item two</a></li></ul></nav>
+  <div class="menu" id="menu">Dropdown menu text</div>
+  <main>
+    <h1 id="title">A page full of ordinary things</h1>
+    <p id="first">Reading comfortably depends on small details. This paragraph has several sentences in it. Every one of them should be read in order.</p>
+    <p id="italic">Some words are set in <i>plain italics</i> and others are not.<sup class="reference">[12]</sup></p>
+    <p id="quoted">"Quoted words," (bracketed words), and well-known pairs should bold their letters.</p>
+    <p>Citations like this one [13, 14] should not be spoken.</p>
+    <p class="fade" id="fade">This paragraph fades in when the page loads.</p>
+    <pre id="pre"><code><span class="hljs-keyword" id="token">const</span> answer = 42;</code></pre>
+    <p>The formula <span class="katex"><span class="mord" id="math">x</span></span> stays a formula, and
+      <span class="material-symbols-outlined" id="symbol">search</span> stays an icon.</p>
+    <figure id="figure">
+      <img id="photo" alt="A grey square" width="200" height="80" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect width='200' height='80' fill='%23777'/%3E%3C/svg%3E">
+      <figcaption id="caption">Captions are text and should stay readable.</figcaption>
+    </figure>
+    <p>Inline maths as an image: <img class="mwe-math-fallback-image-inline" id="formula" alt="x squared" width="30" height="16" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16'/%3E"></p>
+    <p id="arabic" lang="ar" dir="rtl">القراءة أسهل عندما تكون الصفحة هادئة.</p>
+    <p id="chinese" lang="zh">这是一个没有空格的中文句子，用来检查加粗。</p>
+    <p id="live">Waiting for an update.</p>
+    <div class="filler"></div>
+    <p id="last">The last paragraph sits far below the first screen.</p>
+  </main>
+  <footer>Footer links nobody wants read aloud.</footer>
+</body>
+</html>

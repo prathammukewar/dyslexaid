@@ -1,287 +1,102 @@
-/* DyslexAid popup. Two columns so the whole thing fits inside
-   Chrome's 600px popup limit with nothing to scroll. The popup
-   itself stays in the system font; OpenDyslexic shows in the
-   preview card, where its wide glyphs cannot push the layout past
-   the limit.
-   Every color pair is checked against WCAG AA (4.5:1 text,
-   3:1 controls). Palette:
-     background   #fffaf0    card        #ffffff   card line  #e3d3b3
-     text         #2b2b2b    muted text  #5c5346
-     accent       #9a4416    filled      #b84a18   switch off #8c8170
-     switch on    #c9541b    header      #b84a18 to #963a15 */
+/* DyslexAid popup. Chrome cuts popups off at 600px tall, so the two
+   columns have to stay under that; tools/smoke.mjs checks it. */
+body { width: 624px; font-size: 14px; line-height: 20px; }
 
-@font-face {
-  font-family: "OpenDyslexic";
-  src: url("../fonts/OpenDyslexic-Regular.woff2") format("woff2");
-  font-weight: 400;
-}
-@font-face {
-  font-family: "OpenDyslexic";
-  src: url("../fonts/OpenDyslexic-Bold.woff2") format("woff2");
-  font-weight: 700;
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  width: 700px;
-  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-  font-size: 14.5px;
-  line-height: 1.35;
-  background: #fffaf0;
-  color: #2b2b2b;
-}
-button { font: inherit; color: inherit; cursor: pointer; }
-
-/* ---------- header ---------- */
 header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 7px 16px;
-  background: linear-gradient(135deg, #b84a18, #963a15);
-  color: #fff;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
 }
-header > div { flex: 1; }
-h1 { font-size: 20px; letter-spacing: 0.02em; }
-.tagline { font-size: 13px; }
-.count {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-.header-button {
-  background: #fff;
-  color: #9a4416;
-  border: none;
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-weight: 600;
-  font-size: 13.5px;
-}
-.header-button:hover { background: #ffe6c7; }
+h1 { font-size: 16px; font-weight: 600; }
+#count { margin-left: auto; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
-/* Shown in the preview card's place when the popup is opened on a page
-   no extension may touch. Swapping keeps the popup the same height. */
-#blocked {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fdf3cf;
-  border: 1px solid #c9b28a;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #2b2b2b;
-}
-
-/* ---------- layout ---------- */
-.layout { display: grid; grid-template-columns: 250px 1fr; }
-.left {
+.layout { display: grid; grid-template-columns: 248px 1fr; }
+aside {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border-right: 1px solid #e3d3b3;
+  gap: 12px;
+  padding: 16px;
+  border-right: 1px solid var(--line);
 }
-.right { padding: 3px 6px 5px 4px; }
+main { padding: 8px 8px 12px; }
+h2 { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+main h2 { padding: 8px 8px 4px; }
 
-.card {
+#speak { min-height: 48px; font-size: 16px; font-weight: 600; }
+
+/* ---------- the sample and what it means ----------
+   Shows the current settings on three lines of text, plus whatever is
+   being pointed at, so the explanation has something to point to. */
+.explain { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.sample {
+  min-height: 104px;
+  padding: 12px;
+  font: 14px/20px Georgia, "Times New Roman", serif;
+  color: #1b1c1e;
   background: #fff;
-  border: 1px solid #e3d3b3;
-  border-radius: 12px;
-  padding: 10px 12px;
-}
-h2 { font-size: 13px; font-weight: 700; color: #5c5346; }
-.card h2 { margin-bottom: 7px; }
-
-/* ---------- preview ---------- */
-.preview { padding: 10px 12px; transition: background 0.2s; }
-.preview p { font-size: 14.5px; line-height: 1.45; color: #2b2b2b; }
-.preview p a { color: #1a4fa3; text-decoration: none; }
-.preview p b { font-weight: inherit; }
-.preview[data-font] p {
-  font-family: "OpenDyslexic", Verdana, sans-serif;
-  letter-spacing: 0.03em;
-  word-spacing: 0.12em;
-  font-size: 13.5px;
-}
-.preview[data-spacing] p { line-height: 1.9; }
-.preview[data-bionic] p b { font-weight: 700; }
-.preview[data-links] p a { text-decoration: underline; text-underline-offset: 2px; }
-.preview[data-tint="cream"]  { background: #faf4e3; }
-.preview[data-tint="blue"]   { background: #e6f0fa; }
-.preview[data-tint="yellow"] { background: #fdf3cf; }
-.preview[data-tint="green"]  { background: #e8f4e4; }
-
-/* ---------- presets ---------- */
-.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.presets button {
-  padding: 7px 6px;
-  border: 2px solid #8c8170;
-  border-radius: 9px;
-  background: #fff;
-  font-weight: 600;
-  font-size: 13.5px;
-}
-.presets button:hover { background: #fff0d6; border-color: #9a4416; }
-.presets button[aria-pressed="true"] {
-  background: #b84a18;
-  border-color: #b84a18;
-  color: #fff;
-}
-
-/* ---------- small controls in the left column ---------- */
-.control {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-}
-.control .name { font-weight: 600; flex: 1; white-space: nowrap; }
-.control .text { flex: 1; display: flex; flex-direction: column; }
-.stepper { display: flex; align-items: center; gap: 6px; }
-.stepper button {
-  width: 30px; height: 30px;
-  border: none;
-  border-radius: 50%;
-  background: #ffd9b3;
-  color: #7a4a1e;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-}
-.stepper button:hover { background: #ffc98f; }
-#zoom-value { font-weight: 600; min-width: 44px; text-align: center; }
-
-.speak {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px;
-  border: none;
-  border-radius: 12px;
-  background: #b84a18;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-}
-.speak:hover { background: #963a15; }
-
-#help {
-  flex: 1;
-  min-height: 64px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fff0d6;
-  border: 1px dashed #c9b28a;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: #2b2b2b;
-}
-
-.site-row { cursor: pointer; }
-.site-row .name { white-space: nowrap; }
-.site-row .desc {
-  font-size: 12.5px;
-  color: #5c5346;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.footer-buttons { display: flex; justify-content: space-between; }
-.footer-buttons button {
-  border: none;
-  background: none;
-  color: #9a4416;
-  font-size: 13.5px;
-  font-weight: 600;
-  padding: 5px 6px;
-  border-radius: 6px;
-}
-.footer-buttons button:hover { background: #fff0d6; text-decoration: underline; }
-
-/* ---------- feature rows ---------- */
-.group { padding: 4px 12px 1px; }
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 3px 12px;
+  border: 1px solid rgba(27, 28, 30, 0.3);
   border-radius: 10px;
-  cursor: pointer;
-  position: relative;
+  overflow: hidden;
 }
-.row:hover { background: #fff0d6; }
-.zoom-row { cursor: default; }
-.icon {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  background: #ffe6c7;
-  display: inline-flex;
+.row-of-text { display: block; margin: 0 -12px; padding: 0 12px; white-space: nowrap; }
+.sample a { color: #1a4fa3; }
+.sample[data-font="plain"] { font-family: var(--plain-font); font-size: 13px; }
+.sample[data-font="opendyslexic"] { font-family: "OpenDyslexic", sans-serif; font-size: 11.5px; }
+.sample[data-spacing] { line-height: 26px; letter-spacing: calc(var(--letter) * 0.6); }
+.sample[data-font="opendyslexic"][data-spacing] { letter-spacing: 0; }
+.sample b { font-weight: inherit; }
+.sample[data-bionic] b { text-shadow: 0.022em 0 currentColor, -0.022em 0 currentColor; }
+.sample[data-links] a { text-decoration: underline; }
+.sample[data-zoom] { font-size: 15px; }
+.sample[data-zoom][data-font] { font-size: 13.5px; }
+.sample[data-ruler] .row-of-text:nth-child(2) { background: rgba(255, 212, 59, 0.45); box-shadow: 0 2px 0 rgba(150, 110, 0, 0.55); }
+.sample[data-focus] .row-of-text:not(:nth-child(2)) { opacity: 0.35; }
+.sample[data-tint="cream"]  { background: #fbf3df; }
+.sample[data-tint="peach"]  { background: #f8dfc4; }
+.sample[data-tint="yellow"] { background: #fbf0a9; }
+.sample[data-tint="green"]  { background: #dcefd3; }
+.sample[data-tint="blue"]   { background: #d8e9f7; }
+.sample[data-tint="rose"]   { background: #f8dbe2; }
+#help { min-height: 80px; }
+.blocked #help { padding: 12px; margin: 0 0 4px; background: var(--raised); border-radius: 10px; }
+.blocked .sample { display: none; }
+
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: -4px; }
+.presets .choice { min-height: 36px; padding: 0 8px; }
+
+.site {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  flex-shrink: 0;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
 }
-.text { flex: 1; display: flex; flex-direction: column; }
-.name { font-size: 14.5px; font-weight: 600; }
-.desc { font-size: 12.5px; color: #5c5346; }
+.site > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Toggle switch: the real checkbox is visually hidden but still
-   focusable, so keyboard users can Tab to it and toggle with Space. */
-.row input, .site-row input {
-  position: absolute;
-  width: 1px; height: 1px;
-  opacity: 0;
-}
-.switch {
-  width: 44px; height: 26px;
-  border-radius: 13px;
-  background: #8c8170;
-  position: relative;
-  transition: background 0.15s;
-  flex-shrink: 0;
-}
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 3px; left: 3px;
-  width: 20px; height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.35);
-  transition: left 0.15s;
-}
-input:checked + .switch { background: #c9541b; }
-input:checked + .switch::after { left: 21px; }
-/* A check mark on the track, so on and off are not told apart by color alone. */
-input:checked + .switch::before {
-  content: "\2713";
-  position: absolute;
-  left: 8px; top: 3px;
+/* ---------- features ---------- */
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 8px;
   font-size: 15px;
-  font-weight: 700;
-  color: #fff;
+  border-radius: 8px;
 }
-
-/* ---------- keyboard focus ---------- */
-input:focus-visible + .switch,
-button:focus-visible {
-  outline: 3px solid #9a4416;
-  outline-offset: 2px;
-}
-.header-button:focus-visible { outline-color: #fff; }
-
-/* Motion-sensitive users get no animation, not even the switch slide. */
-@media (prefers-reduced-motion: reduce) {
-  .switch, .switch::after, .preview { transition: none; }
-}
-
-/* Author rules above outrank the browser default for [hidden]; restore it. */
-[hidden] { display: none !important; }
+label.feature, .feature label { cursor: pointer; }
+.feature:hover { background: var(--raised); }
+.feature > :first-child:not(.switch) { margin-right: auto; }
+label.feature { justify-content: space-between; }
+.feature .choices { flex-wrap: nowrap; }
+.feature .choice { min-height: 28px; padding: 0 8px; font-size: 13px; }
+.feature:hover .choice:not([aria-pressed="true"]) { background: var(--paper); }
+.feature .open-dyslexic { font-family: "OpenDyslexic", sans-serif; font-size: 12px; }
+.swatches { display: flex; gap: 6px; }
+.stepper { display: flex; align-items: center; gap: 4px; }
+.stepper .choice { width: 32px; padding: 0; font-size: 18px; line-height: 1; }
+#zoom-value { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }

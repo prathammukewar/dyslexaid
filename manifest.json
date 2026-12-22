@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "DyslexAid: Reading Assistant",
-  "description": "Make any page easier to read: a dyslexia-friendly font, comfy spacing, bold word starts, a reading ruler, tints, calm mode, and read aloud.",
-  "version": "1.6.0",
+  "description": "Hear any page read aloud, or make it easier to look at: more space, a font you choose, a reading ruler, and soft colors. Free.",
+  "version": "2.0.0",
+  "minimum_chrome_version": "120",
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "tts",
+    "contextMenus"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -17,12 +20,14 @@
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     }
   },
   "icons": {
     "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
@@ -32,32 +37,33 @@
         "<all_urls>"
       ],
       "js": [
+        "lib/settings.js",
         "content/content.js"
       ],
       "css": [
         "content/content.css"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ],
   "commands": {
+    "read-aloud": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "Read aloud, or stop"
+    },
     "toggle-ruler": {
       "suggested_key": {
         "default": "Alt+Shift+R"
       },
-      "description": "Toggle the reading ruler"
+      "description": "Reading ruler on or off"
     },
     "toggle-bionic": {
       "suggested_key": {
-        "default": "Alt+Shift+B"
+        "default": "Alt+Shift+W"
       },
-      "description": "Toggle bold word starts"
-    },
-    "read-aloud": {
-      "suggested_key": {
-        "default": "Alt+Shift+S"
-      },
-      "description": "Read aloud (selection or article)"
+      "description": "Bold word starts on or off"
     }
   },
   "web_accessible_resources": [

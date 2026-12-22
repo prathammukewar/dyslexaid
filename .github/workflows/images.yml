@@ -1,0 +1,17 @@
+name: images
+# Makes the icons, store pictures, and demo clip, and attaches them to the
+# run. Start it by hand from the Actions tab after changing how things look.
+on: workflow_dispatch
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
+      - run: node tools/images.mjs out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: images
+          path: out

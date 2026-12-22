@@ -3,130 +3,108 @@
 <head>
   <meta charset="utf-8">
   <title>DyslexAid</title>
+  <link rel="stylesheet" href="../lib/ui.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header>
-    <div>
-      <h1>DyslexAid</h1>
-      <p class="tagline">Make this page easier to read</p>
-    </div>
-    <span class="count" id="count" aria-live="polite">Nothing on</span>
-    <button id="options" class="header-button" data-help="Opens the settings page: bionic boldness, tint color, ruler height, read-aloud speed, and the list of paused sites.">Settings</button>
+    <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
+      <rect class="text" x="2" y="3" width="16" height="2" rx="1"/>
+      <rect class="strip" x="0" y="7" width="20" height="6" rx="1"/>
+      <rect class="text" x="2" y="9" width="16" height="2" rx="1"/>
+      <rect class="text" x="2" y="15" width="10" height="2" rx="1"/>
+    </svg>
+    <h1>DyslexAid</h1>
+    <span id="count" aria-live="polite"></span>
+    <button id="options" class="quiet" data-help="Voice, spacing, ruler size, paused sites, and more.">Settings</button>
   </header>
 
   <div class="layout">
-    <aside class="left">
-      <p id="blocked" role="status" hidden>DyslexAid can't change this page. Chrome keeps its own pages, the Web Store, and new tabs off limits to extensions. Open any website and it will work there.</p>
+    <aside>
+      <button class="button voice" id="speak" data-help="Reads the text you selected, or the whole article. Each word lights up as it is read.">Read aloud</button>
 
-      <section class="card preview" id="preview" aria-label="Preview of your current settings">
-        <p id="preview-text"></p>
-      </section>
-
-      <section class="card" aria-labelledby="presets-title">
-        <h2 id="presets-title">Quick start</h2>
-        <div class="presets">
-          <button data-preset="dyslexia" data-help="Dyslexia preset: friendly font, comfy spacing, bold word starts, and a soft tint. A good first thing to try.">Dyslexia</button>
-          <button data-preset="focus" data-help="Focus preset for ADHD: reading ruler, calm mode, and faded images, so the page holds still and you keep your place.">Focus</button>
-          <button data-preset="vision" data-help="Low vision preset: bigger text, comfy spacing, underlined links, and the reading ruler.">Low vision</button>
-          <button data-preset="off" data-help="Turns every feature off and sets text size back to normal. Your settings page choices stay as they are.">All off</button>
-        </div>
-      </section>
-
-      <button class="speak" id="speak" data-help="Reads the text you selected out loud, or the whole article if nothing is selected. Press again, or click the button that appears on the page, to stop.">
-        <span aria-hidden="true">🔊</span> Read aloud
-      </button>
-
-      <p id="help" role="status">Hover over or tab to anything here to see what it does and who it helps.</p>
-
-      <label class="card control site-row" id="site-row" hidden data-help="Turns DyslexAid off just for this website, without changing any of your settings.">
-        <span class="icon" aria-hidden="true">🌐</span>
-        <span class="text">
-          <span class="name">On this site</span>
-          <span class="desc" id="site-host"></span>
-        </span>
-        <input type="checkbox" id="site-toggle">
-        <span class="switch"></span>
-      </label>
-
-      <div class="footer-buttons">
-        <button id="shortcuts" data-help="Opens Chrome's keyboard shortcut page. The defaults are Alt+Shift+R for the ruler, Alt+Shift+B for bold word starts, and Alt+Shift+S for read aloud.">Shortcuts</button>
-        <button id="reset" data-help="Clears every setting, including the settings page and paused sites. It asks for a second click first.">Reset all</button>
+      <div class="explain">
+        <p class="sample" id="sample" aria-hidden="true">
+          <span class="row-of-text">This is how a page</span>
+          <span class="row-of-text">looks with what you</span>
+          <span class="row-of-text">have <a>switched on</a></span>
+        </p>
+        <p id="help" role="status">Point at anything here to see what it does.</p>
       </div>
+
+      <h2 id="presets-title">Start with</h2>
+      <div class="presets" role="group" aria-labelledby="presets-title">
+        <button class="choice" data-preset="dyslexia" data-help="More space, a plain font, and a cream page. Then pick the font you like.">Dyslexia</button>
+        <button class="choice" data-preset="focus" data-help="A ruler for your line, no movement, and faded pictures.">Focus</button>
+        <button class="choice" data-preset="vision" data-help="Bigger text with more space, a ruler, and underlined links.">Low vision</button>
+        <button class="choice" data-preset="off" data-help="Back to the normal page. Your choices in Settings are kept.">All off</button>
+      </div>
+
+      <label class="site" id="site-row" hidden data-help="Turns DyslexAid off on this website only.">
+        <span>On <span id="site-host"></span></span>
+        <input class="switch" type="checkbox" id="site-toggle">
+      </label>
     </aside>
 
-    <main class="right">
-      <h2 class="group">Text</h2>
-      <label class="row" data-help="Switches the page to OpenDyslexic, a font with heavy letter bottoms that keeps b, d, p, and q from flipping. Helps with dyslexia.">
-        <span class="icon" aria-hidden="true">🔤</span>
-        <span class="text"><span class="name">Friendly font</span><span class="desc">OpenDyslexic, wider spacing</span></span>
-        <input type="checkbox" data-feature="font">
-        <span class="switch"></span>
+    <main>
+      <h2>Text</h2>
+      <div class="feature" data-help="Puts the page in one plain font, or in OpenDyslexic. Try both and keep the one you like.">
+        <label for="f-font">Font</label>
+        <div class="choices" role="group" aria-label="Which font">
+          <button class="choice" data-choice="fontFamily" data-value="plain" data-feature-on="font">Plain</button>
+          <button class="choice open-dyslexic" data-choice="fontFamily" data-value="opendyslexic" data-feature-on="font" aria-label="OpenDyslexic">OpenDyslexic</button>
+        </div>
+        <input class="switch" type="checkbox" id="f-font" data-feature="font">
+      </div>
+      <label class="feature" data-help="More room between letters, words, and lines. Settings has more and less.">
+        Spacing
+        <input class="switch" type="checkbox" data-feature="spacing">
       </label>
-      <label class="row" data-help="Adds room between lines and paragraphs and keeps lines short, so your eye finds the next line without hunting. Helps with dyslexia and low vision.">
-        <span class="icon" aria-hidden="true">📏</span>
-        <span class="text"><span class="name">Comfy spacing</span><span class="desc">Taller lines, shorter paragraphs</span></span>
-        <input type="checkbox" data-feature="spacing">
-        <span class="switch"></span>
+      <label class="feature" data-help="Bolds the start of each word. Some people like it. Some find it busy.">
+        Bold word starts
+        <input class="switch" type="checkbox" data-feature="bionic">
       </label>
-      <label class="row" data-help="Bolds the first part of each word so your eye jumps from anchor to anchor instead of reading letter by letter. Helps with dyslexia and ADHD. The amount is adjustable in Settings.">
-        <span class="icon" aria-hidden="true">⚡</span>
-        <span class="text"><span class="name">Bold word starts</span><span class="desc">Anchors for your eye to jump between</span></span>
-        <input type="checkbox" data-feature="bionic">
-        <span class="switch"></span>
-      </label>
-
-      <div class="row zoom-row" data-help="Zooms the whole page from 100% to 160%. The popup stays the same size.">
-        <span class="icon" aria-hidden="true">🔍</span>
-        <span class="text"><span class="name" id="zoom-label">Text size</span><span class="desc">Zoom the page</span></span>
-        <span class="stepper" role="group" aria-labelledby="zoom-label">
-          <button id="zoom-down" aria-label="Smaller text">−</button>
+      <div class="feature" data-help="Makes the whole page bigger, up to 160%.">
+        <span id="zoom-label">Text size</span>
+        <div class="stepper" role="group" aria-labelledby="zoom-label">
+          <button class="choice" id="zoom-down" aria-label="Smaller">−</button>
           <span id="zoom-value" aria-live="polite">100%</span>
-          <button id="zoom-up" aria-label="Bigger text">+</button>
-        </span>
+          <button class="choice" id="zoom-up" aria-label="Bigger">+</button>
+        </div>
       </div>
 
-      <h2 class="group">Focus</h2>
-      <label class="row" data-help="A soft highlight bar follows your mouse so you never lose your line. Helps with dyslexia. Height is adjustable in Settings.">
-        <span class="icon" aria-hidden="true">🖍️</span>
-        <span class="text"><span class="name">Reading ruler</span><span class="desc">A bar follows your cursor</span></span>
-        <input type="checkbox" data-feature="ruler">
-        <span class="switch"></span>
+      <h2>Keeping your place</h2>
+      <label class="feature" data-help="A strip marks the line you are on. Move it with the mouse, or with {alt}+Up and {alt}+Down.">
+        Reading ruler
+        <input class="switch" type="checkbox" data-feature="ruler">
       </label>
-      <label class="row" data-help="Dims everything except a band around your mouse. A stronger version of the ruler. Helps with ADHD.">
-        <span class="icon" aria-hidden="true">🎯</span>
-        <span class="text"><span class="name">Line focus</span><span class="desc">Dims all but your line</span></span>
-        <input type="checkbox" data-feature="focus">
-        <span class="switch"></span>
-      </label>
-      <label class="row" data-help="Stops animations and moving parts on the page. Helps with ADHD, migraines, and motion sickness.">
-        <span class="icon" aria-hidden="true">🧘</span>
-        <span class="text"><span class="name">Calm mode</span><span class="desc">Freezes animations and motion</span></span>
-        <input type="checkbox" data-feature="calm">
-        <span class="switch"></span>
-      </label>
-      <label class="row" data-help="Fades pictures and videos so the text stands alone. Move your mouse over one to see it. Helps with ADHD.">
-        <span class="icon" aria-hidden="true">🖼️</span>
-        <span class="text"><span class="name">Hide images</span><span class="desc">Fades pictures, hover to reveal</span></span>
-        <input type="checkbox" data-feature="images">
-        <span class="switch"></span>
+      <label class="feature" data-help="Dims the page, except for the lines around your mouse.">
+        Line focus
+        <input class="switch" type="checkbox" data-feature="focus">
       </label>
 
-      <h2 class="group">Page</h2>
-      <label class="row" data-help="Softens a bright white background with a cream, blue, yellow, or green tint. Pick the color in Settings. Helps with glare and visual stress. Dark pages are left alone.">
-        <span class="icon" aria-hidden="true">🌅</span>
-        <span class="text"><span class="name">Tint</span><span class="desc">Softer background, less glare</span></span>
-        <input type="checkbox" data-feature="tint">
-        <span class="switch"></span>
+      <h2>Less clutter</h2>
+      <label class="feature" data-help="Stops moving things, and videos that start by themselves.">
+        Calm mode
+        <input class="switch" type="checkbox" data-feature="calm">
       </label>
-      <label class="row" data-help="Puts underlines back on links that rely on color alone. Helps with low vision and color blindness.">
-        <span class="icon" aria-hidden="true">🔗</span>
-        <span class="text"><span class="name">Underline links</span><span class="desc">Restores removed underlines</span></span>
-        <input type="checkbox" data-feature="links">
-        <span class="switch"></span>
+      <label class="feature" data-help="Fades pictures until you point at them. Captions stay.">
+        Hide images
+        <input class="switch" type="checkbox" data-feature="images">
+      </label>
+      <div class="feature" data-help="Lays a soft color over a bright page. Pick one you like.">
+        <label for="f-tint">Tint</label>
+        <div class="swatches" role="group" aria-label="Which color"></div>
+        <input class="switch" type="checkbox" id="f-tint" data-feature="tint">
+      </div>
+      <label class="feature" data-help="Underlines every link, so you don't have to spot them by color.">
+        Underline links
+        <input class="switch" type="checkbox" data-feature="links">
       </label>
     </main>
   </div>
+  <script src="../lib/settings.js"></script>
+  <script src="../lib/page.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

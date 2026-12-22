@@ -1,191 +1,105 @@
-# DyslexAid: Reading Assistant
+# DyslexAid
 
-A free Chrome extension that makes any web page easier to read for people
-with dyslexia, ADHD, low vision, or motion sensitivity. One click gives you
-a dyslexia-friendly font, bold word starts, a reading ruler, a calmer page,
-or a voice that reads the page to you. It collects nothing and never connects
-to the internet.
+A free Chrome extension for people who find reading on screens hard work. It
+reads any page aloud, marking each word as it goes, and it can make the page
+easier to look at: more space, a font you choose, a ruler for your line, soft
+colors, and less clutter.
 
-Try it without installing anything: https://prathammukewar.github.io/dyslexaid/
-(the sample article on that page runs this repository's content script).
+**[Try it on a sample article](https://prathammukewar.github.io/dyslexaid/)**
+without installing anything.
 
-<img src="docs/img/popup.png" alt="The DyslexAid popup with a preview sentence, four quick-start presets, and switches for each feature" width="700">
+![A cursor picks Dyslexia, Focus, and Low vision, and the article changes each time. Then the article is read aloud and each word lights up.](docs/img/demo.gif)
 
-## Features
+## What it does
 
-| Feature | What it does |
+| | |
 |---|---|
-| **Friendly font** | Swaps in [OpenDyslexic](https://opendyslexic.org), whose weighted letter-bottoms resist flipping, and widens letter and word spacing |
-| **Comfy spacing** | Raises line height, adds paragraph breathing room, left-aligns text, and caps line length around 70 characters |
-| **Bold word starts** | Bolds the first part of every word (30, 40, or 50%) so the eye anchors and glides, a technique sometimes sold as bionic reading. Works on infinite-scroll feeds too |
-| **Reading ruler** | A soft highlight band follows your cursor, or moves with Alt+Up and Alt+Down, so you never lose your line |
-| **Line focus** | Dims the whole page except a band around your line |
-| **Calm mode** | Freezes animations, transitions, and motion on the page |
-| **Hide images** | Fades pictures and embeds so text stands alone; hover brings one back |
-| **Tint** | A cream, blue, yellow, or green overlay that cuts white-screen glare. Dark pages are left alone |
-| **Underline links** | Restores underlines on sites that stripped them |
-| **Read aloud** | Speaks your selection, or the whole article, using the voice built into your browser |
-| **Text size** | Zooms the whole page from 100% to 160% |
-| **Per-site pause** | Turns everything off for one site without losing your settings |
+| Read aloud | Reads the text you selected, or the article, or from the paragraph you right-click. You can pause, skip a sentence, and change the speed |
+| Font | One plain font everywhere, or OpenDyslexic. Code, maths, and icons keep theirs |
+| Spacing | More room between letters, words, and lines |
+| Reading ruler | A strip on the line you are on. It follows the mouse, the voice, or Alt+Up and Alt+Down (Option on a Mac) |
+| Line focus | Dims everything except 1, 3, or 5 lines |
+| Tint | Six soft colors over a bright page |
+| Calm mode | Stops animations, and videos that start by themselves |
+| Hide images | Fades pictures until you point at them |
+| Bold word starts | Bolds the first part of each word |
+| Underline links | So links don't rely on color |
+| Text size | Up to 160% |
 
-Keyboard shortcuts: **Alt+Shift+R** toggles the ruler, **Alt+Shift+B**
-toggles bold word starts, and **Alt+Shift+S** starts or stops read aloud. All
-three can be changed at `chrome://extensions/shortcuts`.
+Three starting points (Dyslexia, Focus, Low vision) turn on a sensible set in
+one click. Any website can be left out.
 
-<img src="docs/img/before-after.png" alt="The same article twice: plain on the left, and on the right with the friendly font, wider spacing, bolded word starts, a cream tint, and a reading ruler" width="900">
+## Does it work?
 
-## Built for people who do not want to read a manual
-
-The first time it installs, a welcome page opens with four presets
-(Dyslexia, Focus, Low vision, Nothing yet). Pick one and the page you are
-looking at changes, so you see the effect before you open anything else.
-
-The popup works the same way. The presets are at the top, a preview
-sentence changes as you flip switches, and hovering over or tabbing to
-anything shows a plain explanation of what it does and who it tends to
-help. A badge counts how many features are on. The Settings page has the
-finer knobs: bionic boldness, tint color, ruler height, read-aloud speed,
-paused sites, and links for reporting problems.
-
-Settings are saved with `chrome.storage.sync`, so they persist across pages,
-restarts, and your other Chrome installs.
+It depends on the person, and the evidence is uneven. Reading aloud has the best
+support, and extra letter spacing is promising. Special fonts, bold word starts,
+and tints have not been shown to improve reading, though plenty of people like
+them. [The website](https://prathammukewar.github.io/dyslexaid/#evidence) links
+the studies, including the ones that found nothing. DyslexAid itself has not
+been tested in a study, and it is not a treatment.
 
 ## Install
 
-Until the Chrome Web Store listing is live:
+It isn't in the Chrome Web Store yet.
 
-1. Download the latest zip from the
-   [releases page](https://github.com/prathammukewar/dyslexaid/releases/latest)
-   and unzip it, or clone this repository
-2. Open `chrome://extensions` and turn on **Developer mode** (top right)
-3. Click **Load unpacked** and select the folder
-4. The welcome page opens; pick a preset. Pin "DyslexAid" from the
-   puzzle-piece menu so the popup is one click away
+1. Download the zip from the [latest release](https://github.com/prathammukewar/dyslexaid/releases/latest) and unzip it.
+2. Open `chrome://extensions` and turn on Developer mode at the top right.
+3. Click Load unpacked and choose the folder.
 
-There is a sample article at [demo/demo.html](demo/demo.html) with an
-animated badge, an image, and underline-less links, so every toggle has
-something to act on (enable "Allow access to file URLs" on the extension
-card, or just use any Wikipedia article).
+A welcome page opens with the starting points. You need Chrome 120 or newer.
 
-## How it works
+## Privacy
 
-Settings live in one place: `chrome.storage.sync`. The popup, the welcome
-page, the settings page, and the keyboard-shortcut service worker only
-write to it, and the content script in every open tab listens for changes
-with `chrome.storage.onChanged` and applies them. There is no custom
-message routing, and every tab stays in sync, including tabs that were
-already open.
+There is no account and no tracking, and the extension never goes online. Chrome
+offers online voices that send text to a server, so DyslexAid only uses voices
+installed on your computer. If there are none for the page's language, it says
+so and stays quiet. More in [PRIVACY.md](PRIVACY.md).
 
-Each visual feature is a CSS attribute toggle. The content script flips an
-attribute on `<html>` (for example `data-dyslexaid-font="on"`) and the
-stylesheet rules keyed to that attribute do the actual restyling, so turning a
-feature on or off costs a single DOM write.
+## How it is built
 
-Bold word starts is the one feature that rewrites the page. A `TreeWalker`
-visits only text nodes, skips code blocks, form fields, and editable regions,
-and wraps the start of each word in `<b class="dyslexaid-bionic">`. A
-debounced `MutationObserver` catches content added after page load, which is
-what makes the feature work on infinite-scroll feeds and comment sections.
-When you toggle it off, the wrappers stay in the DOM and CSS renders them at
-normal weight, so turning it back on is instant. Changing the boldness
-unwraps and rewraps them.
+There is no build step and nothing to install. Settings live in
+`chrome.storage.sync`. The popup and the settings page only write to it, and a
+content script in every tab listens and applies. Most features are an attribute
+on `<html>` that `content/content.css` responds to.
 
-Read aloud uses the browser's built-in speech synthesis, so the audio is
-generated on your machine and no text goes anywhere. It is also the one
-place the extension uses a message instead of a setting. Reading aloud
-happens once and is over, so there is nothing to store; the popup or the
-shortcut sends `{type: "speak"}` to the active tab and the content script
-speaks or stops. While speech runs, a large button sits in the corner of the
-page so you can see it is on and stop it with a click.
+Real websites are where reading extensions tend to break, so a few parts are
+less obvious than they look:
 
-The ruler and line focus share one vertical position. The mouse moves it,
-and so do Alt+Up and Alt+Down, with the step size tied to the ruler height,
-so people who scroll with the keyboard can place the band without reaching
-for a mouse.
+- **Bold word starts never edits the page.** The usual way is to wrap part of
+  each word in a `<b>` tag. Sites built with React crash when something else
+  replaces their text. Here the browser paints the letters heavier through the
+  CSS Custom Highlight API, and the HTML stays exactly as it was. Only text near
+  the screen is marked, so long pages stay quick.
+- **The ruler finds real lines.** It asks the browser which letter is nearest to
+  the mouse, measures that line, and sits on it, whatever the text size.
+- **Nothing is attached to `<body>`.** A filter or zoom on `<body>` drags every
+  fixed element along with it, the site's own header included. The tint is a
+  sheet multiplied over the window, and everything else hangs off `<html>`.
+- **The voice runs in the service worker.** Chrome won't let a page speak until
+  it has been clicked, and this way leaving the page stops the voice.
+- **Calm mode ends animations and does not remove them.** Text that fades in
+  would otherwise never show up.
 
-The popup and settings page were built for the same readers as the
-features. Every text and control color was measured against WCAG AA
-(4.5:1 for text, 3:1 for controls), the toggles show a check mark so on and
-off are not told apart by color alone, everything works by keyboard with
-visible focus rings, the help panel is a live region so screen readers hear
-it, switch animations turn off when your system asks for reduced motion,
-and if you turn on the friendly font, the settings and welcome pages use it
-too. The popup itself stays in the system font, because OpenDyslexic's wide
-letters would push it past Chrome's 600px popup limit and force scrolling;
-the preview card is where you see the font instead.
-
-A few smaller details: the tint measures the page's background luminance
-and leaves dark-themed pages alone, since a pale wash over near-black just
-looks muddy; and the extension asks for `storage`, `scripting`, and access
-to the pages you open, which is the one thing a page restyler cannot do
-without.
-
-Chrome only runs a content script in pages loaded after an extension
-arrives, so on install the service worker injects it into every tab that is
-already open. Without that, the first article a new user tried it on would
-ignore them until they reloaded it. The popup makes the same check each time
-it opens: it pings the tab, injects the script if nothing answers, and if
-that fails too it says plainly that Chrome keeps this page off limits (its
-own pages, the Web Store, and new tabs).
-
-## Testing
+## Tests
 
 ```
 node tools/smoke.mjs
 ```
 
-This loads the unpacked extension into real Chrome over the DevTools
-protocol, with no dependencies, and walks the first-run flow: install with a
-tab already open, the welcome page, a preset, the popup, the ruler by
-keyboard, read aloud, a paused site, a blocked page, and the website demo.
-It prints one line per check.
+This loads the extension into real Chrome and uses it: install, welcome page,
+every switch and setting, an update with tabs open, reading aloud with a silent
+stand-in voice, and a [page full of patterns](tools/fixture.html) that break
+extensions like this one. It has no dependencies. GitHub runs it on every push.
 
-It exists because version 1.5.0 shipped a welcome page whose buttons did
-nothing. The pages had only ever been tried against a stand-in for
-`chrome.*` in an ordinary tab, and real Chrome rejected a duplicate
-declaration that the stand-in let through.
+After changing anything in `content/` or `lib/`, run `node tools/sync-site.mjs`.
+The demo on the website is built from those same files.
 
 ## Known limits
 
-Read aloud has no per-word highlighting yet. Sites that build their own
-text rendering (Google Docs, some PDF viewers) are outside what a stylesheet
-can reach.
-
-## Privacy
-
-DyslexAid collects nothing. It has no analytics and makes no network
-requests; your settings are stored in Chrome's own sync storage and never
-leave your browser. The full policy is in [PRIVACY.md](PRIVACY.md).
-
-## Structure
-
-```
-dyslexaid/
-├── manifest.json        # Manifest V3 config, keyboard commands
-├── background.js        # Service worker: shortcuts, first-install setup
-├── popup/               # Toolbar popup: presets, preview, help panel
-├── options/             # Settings page
-├── welcome/             # First-run page with presets and a live sample
-├── content/
-│   ├── content.js       # Applies settings; word-start bolding; ruler; read aloud
-│   └── content.css      # All feature styles, attribute-keyed
-├── fonts/               # OpenDyslexic (SIL OFL)
-├── icons/
-├── docs/                # Website (GitHub Pages), its live demo in docs/try
-├── store/               # Chrome Web Store images
-├── tools/smoke.mjs      # Real-Chrome test of the first-run flow
-├── tools/sync-site.mjs  # Copies content/ into the website demo
-├── tools/gen_assets.py  # Renders every screenshot with headless Chrome
-└── demo/demo.html       # A page to try every feature on
-```
+Google Docs draws its text as a picture, so nothing here can reach it. The same
+goes for PDFs and for pages inside a frame.
 
 ## Credits
 
-Bundles the [OpenDyslexic](https://github.com/antijingoist/opendyslexic)
-typeface by Abbie Gonzalez, used under the SIL Open Font License
-([fonts/OFL.txt](fonts/OFL.txt)).
-
-## License
-
-[MIT](LICENSE) for the extension code. The bundled font keeps its own SIL OFL
-license.
+[OpenDyslexic](https://opendyslexic.org) is by Abbie Gonzalez, under the
+[SIL Open Font License](fonts/OFL.txt). Everything else is [MIT](LICENSE).

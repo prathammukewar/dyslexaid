@@ -2,55 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Sample article</title>
+  <title>Why an octopus has three hearts</title>
   <link rel="stylesheet" href="content.css">
   <style>
-    /* Styled like an ordinary article on purpose: a serif face, tight
-       lines, justified text, links without underlines. */
-    body { font-family: Georgia, serif; font-size: 16px; line-height: 1.3; margin: 0; padding: 22px 26px; color: #222; background: #fff; }
-    h1 { font-size: 24px; margin: 0 0 12px; border-bottom: 2px solid #ddd; padding-bottom: 8px; }
+    /* An ordinary article, a little cramped on purpose: tight lines,
+       justified text, links with no underline, and a box that moves. */
+    body { margin: 0; padding: 24px 28px 40px; font: 16px/1.35 Georgia, "Times New Roman", serif; color: #222; background: #fff; }
+    article { max-width: 640px; }
+    h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+    .byline { margin: 0 0 16px; font-size: 14px; color: #595959; }
     p { margin: 0 0 12px; text-align: justify; }
-    a { color: #0a58ca; text-decoration: none; }
+    a { color: #1a4fa3; text-decoration: none; }
     figure { margin: 0 0 12px; }
-    img { display: block; max-width: 100%; height: auto; }
-    figcaption { font-size: 13px; color: #555; margin-top: 4px; }
-    .pulse { display: inline-block; padding: 4px 10px; background: #c62828; color: #fff; border-radius: 4px;
-             font-weight: 700; font-size: 13px; animation: pulse 1s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
-    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+    img { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: 6px; font-size: 14px; color: #595959; }
+    aside { margin: 0 0 14px; padding: 10px 14px; font: 600 14px/1.4 Arial, sans-serif; color: #fff; background: #a3262a; animation: nudge 0.9s ease-in-out infinite alternate; }
+    @keyframes nudge { to { transform: translateX(10px); } }
+    @media (prefers-reduced-motion: reduce) { aside { animation: none; } }
   </style>
-  <script>
-    /* content.js is the extension's real content script. It expects a
-       few pieces of chrome.*, so this stands in for them: the page
-       around this frame calls applySettings() where the extension
-       would write to chrome.storage. */
-    const saved = {};
-    const watchers = [];
-    window.chrome = {
-      storage: {
-        // Answers later, never on the spot, the way the real one does.
-        sync: { get: (keys, done) => setTimeout(() => done({ ...saved })) },
-        onChanged: { addListener: (fn) => watchers.push(fn) },
-      },
-      runtime: { onMessage: { addListener: () => {} } },
-    };
-    window.applySettings = (next) => {
-      for (const key of Object.keys(saved)) delete saved[key];
-      Object.assign(saved, next);
-      for (const fn of watchers) fn();
-    };
-  </script>
 </head>
 <body>
-  <h1>Why reading on screens is hard</h1>
-  <p><span class="pulse">LIVE NOW</span> A badge like this one pulls your eye away from the sentence you were reading.</p>
-  <p>For readers with dyslexia, a wall of tightly packed text in a thin typeface can feel like an obstacle course. Letters mirror and swap, lines blur together, and by the time the eye reaches the end of a long line, finding the start of the next one is a small act of navigation. How hard this feels has nothing to do with intelligence or effort. It comes down to how the page is presented, and presentation can be changed.</p>
-  <figure>
-    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='110'%3E%3Crect width='520' height='110' fill='%23ffb347'/%3E%3Ctext x='260' y='62' text-anchor='middle' font-size='20' fill='%23fff' font-family='sans-serif'%3EA loud decorative image%3C/text%3E%3C/svg%3E" alt="A bright orange decorative banner" width="520" height="110">
-    <figcaption>Pictures compete with the text for attention.</figcaption>
-  </figure>
-  <p>Small changes make outsized differences. Wider letter spacing keeps characters from crowding. Taller line height gives each line room to breathe. Bolding the first part of every word gives the eye an anchor, so reading becomes a glide from anchor to anchor instead of a letter-by-letter decode. A warm background softens the glare that makes white screens exhausting.</p>
-  <p>Links are part of the picture too. Many sites style <a href="https://opendyslexic.org" target="_blank" rel="noopener">links without underlines</a>, leaving color as the only clue, and <a href="https://www.w3.org/WAI/" target="_blank" rel="noopener">color alone is easy to miss</a>.</p>
+  <article>
+    <h1>Why an octopus has three hearts</h1>
+    <p class="byline">A sample article, so you can see what changes</p>
+    <p>An octopus has three hearts, and two of them only ever do one small job. They push blood through the gills, where it picks up oxygen. The third heart is the big one. It sends that blood around the rest of the body.</p>
+    <aside>Sign up today for more ocean news</aside>
+    <p>The blood itself is blue. Ours is red because it carries oxygen with iron. An octopus uses copper, in a protein called hemocyanin. Copper works well in cold water that has little oxygen in it, but it makes the blood thicker and harder to pump, so one heart is not enough.</p>
+    <figure>
+      <img alt="A drawing of two small hearts beside the gills and one large heart in the middle" width="600" height="180" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 180'%3E%3Crect width='600' height='180' fill='%23d5e3ea'/%3E%3Cpath d='M170 92H430' stroke='%23315a73' stroke-width='6'/%3E%3Cg fill='%23315a73'%3E%3Cpath id='a' d='M130 118c-26-18-36-30-36-44 0-11 8-19 18-19 8 0 14 4 18 11 4-7 10-11 18-11 10 0 18 8 18 19 0 14-10 26-36 44z'/%3E%3Cpath d='M470 118c-26-18-36-30-36-44 0-11 8-19 18-19 8 0 14 4 18 11 4-7 10-11 18-11 10 0 18 8 18 19 0 14-10 26-36 44z'/%3E%3C/g%3E%3Cpath d='M300 158c-49-34-68-56-68-83 0-21 15-36 34-36 15 0 27 8 34 21 7-13 19-21 34-21 19 0 34 15 34 36 0 27-19 49-68 83z' fill='%23a3262a'/%3E%3C/svg%3E">
+      <figcaption>Two hearts feed the gills. The third feeds everything else.</figcaption>
+    </figure>
+    <p>Swimming causes a problem. When an octopus jets through the water, its main heart stops beating until it slows down. So most of the time it crawls. Crawling tires it out less, and it can taste the sea floor with its arms as it goes.</p>
+    <p>There is more in Smithsonian's <a href="https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/" target="_blank" rel="noopener">ten wild facts about octopuses</a>, which also covers the blue blood.</p>
+  </article>
+  <script src="shim.js"></script>
+  <script src="settings.js"></script>
   <script src="content.js"></script>
 </body>
 </html>
