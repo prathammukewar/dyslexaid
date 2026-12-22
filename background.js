@@ -47,10 +47,15 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
    Only voices installed on this computer are ever offered. Chrome also
    lists online voices, which send the text to a server. */
 async function localVoices() {
-  const voices = await chrome.tts.getVoices();
-  return voices
-    .filter((v) => !v.remote && v.voiceName)
-    .map((v) => ({ name: v.voiceName, lang: v.lang || "", engine: v.extensionId || "" }));
+  // Windows lists its own voices a moment after Chrome's online ones, so
+  // finding none at first does not mean there are none.
+  for (let tries = 0; ; tries++) {
+    const local = (await chrome.tts.getVoices()).filter((v) => !v.remote && v.voiceName);
+    if (local.length || tries === 8) {
+      return local.map((v) => ({ name: v.voiceName, lang: v.lang || "", engine: v.extensionId || "" }));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
 }
 
 let speakingPort = null;

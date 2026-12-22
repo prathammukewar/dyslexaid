@@ -89,7 +89,9 @@ node tools/smoke.mjs
 This loads the extension into real Chrome and uses it: install, welcome page,
 every switch and setting, an update with tabs open, reading aloud with a silent
 stand-in voice, and a [page full of patterns](tools/fixture.html) that break
-extensions like this one. It has no dependencies. GitHub runs it on every push.
+extensions like this one. It has no dependencies. GitHub runs it on every push,
+along with `tools/voices.mjs`, which reads the sample with a real Mac voice at
+volume zero and checks that the words light up in order.
 
 After changing anything in `content/` or `lib/`, run `node tools/sync-site.mjs`.
 The demo on the website is built from those same files.

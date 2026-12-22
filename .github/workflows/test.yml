@@ -9,7 +9,7 @@ jobs:
       matrix:
         part: [setup, pages, reading, site]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Use the extension in real Chrome
         run: google-chrome --version && node tools/smoke.mjs ${{ matrix.part }}
         env:
@@ -20,3 +20,14 @@ jobs:
           name: ${{ matrix.part }}
           path: shots
           if-no-files-found: ignore
+  voices:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read aloud with this computer's own voices, on mute
+        run: node tools/voices.mjs

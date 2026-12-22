@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DyslexAid: Reading Assistant",
   "description": "Hear any page read aloud, or make it easier to look at: more space, a font you choose, a reading ruler, and soft colors. Free.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",

@@ -59,6 +59,7 @@ a { color: inherit; text-underline-offset: 0.15em; }
 .mark { display: block; width: 20px; height: 20px; }
 .mark .text { fill: var(--ink); }
 .mark .strip { fill: var(--marker); }
+.mark .on-strip { fill: var(--on-marker); }
 
 /* ---------- buttons ---------- */
 .button {

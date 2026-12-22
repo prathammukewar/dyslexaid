@@ -107,6 +107,12 @@ async function setup(c) {
   await shot(c, popup, "popup", whole);
   await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }, popup);
   check("it goes dark with the system", (await c.evaluate(popup, "getComputedStyle(document.body).backgroundColor")) === "rgb(27, 28, 30)");
+  await sleep(300); // let the colors finish changing
+  const dim = await c.evaluate(popup, `(() => {
+    const lum = (rgb) => rgb.match(/[\\d.]+/g).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return [...document.querySelectorAll(".choice, .button")].filter((b) => { const s = getComputedStyle(b); const [a, z] = [lum(s.color), lum(s.backgroundColor)]; return (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05) < 4.5; }).map((b) => b.textContent);
+  })()`);
+  check("every button is readable in the dark", !dim.length, dim);
   await shot(c, popup, "popup-dark", whole);
   await c.evaluate(popup, 'document.querySelector("#site-toggle").click()');
   check("turning it off for one site works", await c.waitFor(page, `${ATTR("font")} === null && ${ATTR("tint")} === null`));

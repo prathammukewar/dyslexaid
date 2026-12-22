@@ -9,13 +9,13 @@
 
   /* Same rule as the extension: only voices on this device. */
   const localVoices = () => speechSynthesis.getVoices().filter((v) => v.localService);
-  function voicesReady() {
-    if (!window.speechSynthesis) return Promise.resolve([]);
-    if (speechSynthesis.getVoices().length) return Promise.resolve(localVoices());
-    return new Promise((resolve) => {
-      speechSynthesis.addEventListener("voiceschanged", () => resolve(localVoices()), { once: true });
-      setTimeout(() => resolve(localVoices()), 1500);
-    });
+  async function voicesReady() {
+    if (!window.speechSynthesis) return [];
+    for (let tries = 0; ; tries++) {
+      const voices = localVoices(); // these can arrive late
+      if (voices.length || tries === 8) return voices;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
   }
 
   function connect() {

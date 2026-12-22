@@ -15,9 +15,11 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const CHROME =
   process.env.CHROME ||
-  (process.platform === "darwin"
-    ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    : "google-chrome");
+  {
+    darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    win32: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  }[process.platform] ||
+  "google-chrome";
 
 const MIME = {
   ".html": "text/html", ".css": "text/css", ".js": "text/javascript",
@@ -202,7 +204,9 @@ export async function launch({ width = 1280, height = 900 } = {}) {
         const { sessionId } = await send("Target.attachToTarget", { targetId: found.targetId, flatten: true });
         errors.set(sessionId, []);
         await send("Runtime.enable", {}, sessionId);
-        return sessionId;
+        // On a slow machine the worker exists a moment before chrome.* does.
+        if (await waitFor(sessionId, "typeof chrome === 'object' && !!chrome.tts", 8000)) return sessionId;
+        throw new Error("the service worker never got ready");
       }
       await sleep(100);
     }

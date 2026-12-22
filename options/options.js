@@ -23,6 +23,7 @@ const ALT = /Mac/.test(navigator.platform) ? "Option" : "Alt";
 for (const el of $$("[data-alt]")) el.textContent = `${ALT}+${el.dataset.alt}`;
 
 /* ---------- voices ---------- */
+const VOICE_NOTE = $("#voice-note").textContent;
 async function listVoices() {
   const all = (await chrome.tts.getVoices())
     .filter((v) => !v.remote && v.voiceName)
@@ -45,11 +46,11 @@ async function listVoices() {
     select.append(group);
   }
   select.value = settings.ttsVoice;
-  if (!all.length) {
-    $("#voice-note").textContent =
-      "This computer has no voices of its own, so reading aloud can't work yet. Add one in your system's speech settings, then reload this page.";
-    $("#hear").disabled = true;
-  }
+  // The list can start out empty and fill in a moment later.
+  $("#hear").disabled = !all.length;
+  $("#voice-note").textContent = all.length
+    ? VOICE_NOTE
+    : "This computer has no voices of its own, so reading aloud can't work yet. Add one in your system's speech settings, then reload this page.";
 }
 
 /* ---------- drawing ---------- */
@@ -121,6 +122,7 @@ $("#reset").addEventListener("click", () => {
 });
 
 render().then(listVoices);
+setTimeout(listVoices, 1500);
 fillShortcuts();
 chrome.storage.onChanged.addListener(render);
 chrome.tts.onVoicesChanged?.addListener(listVoices);

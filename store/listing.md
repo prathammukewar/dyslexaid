@@ -1,7 +1,7 @@
 # Chrome Web Store listing
 
-Copy each part into the matching box. Upload `dyslexaid-v2.0.0.zip` from the
-latest release.
+Copy each part into the matching box. Upload the zip from the
+[latest release](https://github.com/prathammukewar/dyslexaid/releases/latest).
 
 **Name** (from the manifest): DyslexAid: Reading Assistant
 
